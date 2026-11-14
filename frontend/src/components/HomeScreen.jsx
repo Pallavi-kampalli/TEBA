@@ -118,7 +118,9 @@ export function HomeScreen({
         {/* Right: Current Bill Snapshot Card */}
         <div className="current-bill-snapshot-card">
           <div className="snapshot-header">
-            <span className="snapshot-label">{t.billTitle}</span>
+            <span className="snapshot-label">
+              {t.billTitle || t.yourElectricityBill || (lang === 'te' ? 'మీ విద్యుత్ బిల్లు' : 'Your Electricity Bill')}
+            </span>
             <span className="snapshot-tag">{t.currentBillBadge}</span>
           </div>
 
@@ -129,11 +131,15 @@ export function HomeScreen({
 
           <div className="snapshot-meta-grid">
             <div className="snapshot-meta-item">
-              <span className="meta-label">{t.payByLabel}:</span>
+              <span className="meta-label">
+                {t.payByLabel || t.youNeedToPayBy || (lang === 'te' ? 'చెల్లించాల్సిన తేదీ' : 'Pay By')}:
+              </span>
               <strong className="meta-value">{dueDate}</strong>
             </div>
             <div className="snapshot-meta-item">
-              <span className="meta-label">{t.consumedUnitsLabel}:</span>
+              <span className="meta-label">
+                {t.consumedUnitsLabel || (lang === 'te' ? 'వాడిన యూనిట్లు' : 'Consumed Units')}:
+              </span>
               <strong className="meta-value">{currentUnits} {t.unitsSuffix}</strong>
             </div>
           </div>
@@ -142,7 +148,7 @@ export function HomeScreen({
             onClick={onNavigateToMyBill}
             className="snapshot-details-btn"
           >
-            <span>{t.whyThisAmount}</span>
+            <span>{t.whyThisAmount || (lang === 'te' ? 'పూర్తి వివరాలు చూడండి' : 'View Bill Details')}</span>
             <ArrowRight size={18} />
           </button>
         </div>
@@ -158,7 +164,9 @@ export function HomeScreen({
             <div className="card-header-icon blue-bg">
               <TrendingUp size={20} />
             </div>
-            <h3 className="card-header-title">{t.comparisonTitle}</h3>
+            <h3 className="card-header-title">
+              {t.comparisonTitle || t.whyBillChangedTitle || (lang === 'te' ? 'గత నెలతో బిల్లు పోలిక' : 'Bill Comparison')}
+            </h3>
           </div>
 
           {/* Contextual neutral note without blaming any appliance */}
@@ -216,8 +224,12 @@ export function HomeScreen({
               <Zap size={20} />
             </div>
             <div>
-              <h3 className="card-header-title">{t.gruhaTitle}</h3>
-              <p className="card-header-sub">{t.gruhaSub}</p>
+              <h3 className="card-header-title">
+                {t.gruhaTitle || t.gjCardTitle || (lang === 'te' ? 'గృహజ్యోతి పథకం (Gruha Jyothi)' : 'Gruha Jyothi Scheme')}
+              </h3>
+              <p className="card-header-sub">
+                {t.gruhaSub || t.gjCardSubtitle || (lang === 'te' ? 'పథకం మీ విద్యుత్ బిల్లును ఎలా ప్రభావితం చేస్తుందో తెలుసుకోండి' : 'Want to understand how the scheme may affect your electricity bill?')}
+              </p>
             </div>
           </div>
 
@@ -238,19 +250,25 @@ export function HomeScreen({
               {currentUnits <= 200 ? (
                 <div className="status-badge-green">
                   <CheckCircle2 size={16} />
-                  <span>{t.gruhaBelowThreshold}</span>
+                  <span>
+                    {t.gruhaBelowThreshold || t.gjUsageBelow || (lang === 'te' ? 'మీ వాడకం 200 యూనిట్ల లోపే ఉంది' : 'Your usage is below 200 units')}
+                  </span>
                 </div>
               ) : (
                 <div className="status-badge-amber">
                   <AlertCircle size={16} />
-                  <span>{t.gruhaAboveThreshold}</span>
+                  <span>
+                    {t.gruhaAboveThreshold || t.gjUsageAbove || (lang === 'te' ? 'మీ వాడకం 200 యూనిట్లు దాటింది' : 'Your usage is above 200 units')}
+                  </span>
                 </div>
               )}
             </div>
 
             <p className="gruha-official-disclaimer">
               <ShieldCheck size={16} className="inline-icon" />
-              <span>{t.gruhaDisclaimer}</span>
+              <span>
+                {t.gruhaDisclaimer || t.gjDisclaimerNotice || (lang === 'te' ? 'గమనిక: పథకం తుది అర్హత అధికారిక ప్రభుత్వ నిబంధనలపై ఆధారపడి ఉంటుంది. కేవలం వాడకం ఆధారంగా మాత్రమే నిర్ధారించబడదు.' : 'Important: Scheme eligibility depends on official government conditions and cannot be confirmed using consumption alone.')}
+              </span>
             </p>
           </div>
         </div>
@@ -410,8 +428,8 @@ export function HomeScreen({
 
             <div className="sample-bills-list">
               {sampleList.map((sample) => {
-                const sampleName = t.sampleNames?.[sample.id]?.title || sample.name || sample.id;
-                const sampleDesc = t.sampleNames?.[sample.id]?.desc || '';
+                const sampleName = t.samples?.[sample.id]?.title || sample.name || sample.id;
+                const sampleDesc = t.samples?.[sample.id]?.desc || '';
                 return (
                   <button
                     key={sample.id}

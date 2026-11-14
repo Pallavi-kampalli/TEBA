@@ -54,7 +54,18 @@ export const I18N = {
 
     // Clean Result Screen ("Your electricity bill")
     yourElectricityBill: "మీ విద్యుత్ బిల్లు",
+    billTitle: "మీ విద్యుత్ బిల్లు",
     youNeedToPayBy: "మీరు చెల్లించవలసిన చివరి తేదీ",
+    payByLabel: "చెల్లించాల్సిన తేదీ",
+    consumedUnitsLabel: "వాడిన యూనిట్లు",
+    whyThisAmount: "పూర్తి వివరాలు చూడండి",
+    comparisonTitle: "గత నెలతో బిల్లు పోలిక",
+    gruhaTitle: "గృహజ్యోతి పథకం (Gruha Jyothi)",
+    gruhaSub: "పథకం మీ విద్యుత్ బిల్లును ఎలా ప్రభావితం చేస్తుందో తెలుసుకోండి",
+    gruhaBelowThreshold: "మీ వాడకం 200 యూనిట్ల లోపే ఉంది",
+    gruhaAboveThreshold: "మీ వాడకం 200 యూనిట్లు దాటింది",
+    gruhaDisclaimer: "గమనిక: పథకం తుది అర్హత అధికారిక ప్రభుత్వ నిబంధనలపై ఆధారపడి ఉంటుంది. కేవలం వాడకం ఆధారంగా మాత్రమే నిర్ధారించబడదు.",
+    sampleModalSub: "వివిధ రకాల వినియోగ నమూనా బిల్లులను ఎంచుకుని పరీక్షించండి",
     youConsumedUnitsPrefix: "మీరు",
     youConsumedUnitsSuffix: "యూనిట్లు వాడారు.",
     
@@ -437,7 +448,18 @@ export const I18N = {
 
     // Clean Result Screen ("Your electricity bill")
     yourElectricityBill: "Your electricity bill",
+    billTitle: "Your Electricity Bill",
     youNeedToPayBy: "You need to pay by",
+    payByLabel: "Pay By",
+    consumedUnitsLabel: "Consumed Units",
+    whyThisAmount: "View Bill Details",
+    comparisonTitle: "Bill Comparison",
+    gruhaTitle: "Gruha Jyothi Scheme",
+    gruhaSub: "Want to understand how the scheme may affect your electricity bill?",
+    gruhaBelowThreshold: "Your usage is below 200 units",
+    gruhaAboveThreshold: "Your usage is above 200 units",
+    gruhaDisclaimer: "Important: Scheme eligibility depends on official government conditions (single meter, Praja Palana verification) and cannot be confirmed by consumption alone.",
+    sampleModalSub: "Choose a realistic household electricity bill sample to explore features",
     youConsumedUnitsPrefix: "You consumed",
     youConsumedUnitsSuffix: "units.",
 

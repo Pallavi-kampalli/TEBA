@@ -1,13 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { CalendarDays, AlertCircle, HelpCircle, Sparkles, TrendingUp, Zap } from 'lucide-react';
 import { GruhaJyothiCard } from './GruhaJyothiCard';
-import { EnergyAdvisorCard } from './EnergyAdvisorCard';
 
 export function NextMonthScreen({ lang, t, historyLength = 3 }) {
   const [forecastData, setForecastData] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [sliderPct, setSliderPct] = useState(-15);
-  const [scenarioData, setScenarioData] = useState(null);
 
   // Default past 3 cycles history
   const defaultHistory = [
@@ -22,10 +19,6 @@ export function NextMonthScreen({ lang, t, historyLength = 3 }) {
   useEffect(() => {
     fetchForecast();
   }, [historyLength]);
-
-  useEffect(() => {
-    runScenario(sliderPct);
-  }, [sliderPct]);
 
   const fetchForecast = async () => {
     setLoading(true);
@@ -45,25 +38,6 @@ export function NextMonthScreen({ lang, t, historyLength = 3 }) {
       console.error('Forecast fetch failed:', err);
     } finally {
       setLoading(false);
-    }
-  };
-
-  const runScenario = async (pct) => {
-    try {
-      const res = await fetch('/api/bill/scenario', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          base_daily_units: 4.73,
-          percentage_change: pct,
-          billing_days: 30,
-          gruha_jyothi_enrolled: false
-        })
-      });
-      const data = await res.json();
-      setScenarioData(data);
-    } catch (err) {
-      console.error('Scenario error:', err);
     }
   };
 
@@ -216,15 +190,6 @@ export function NextMonthScreen({ lang, t, historyLength = 3 }) {
                 lang={lang}
                 t={t}
                 isVerified={true}
-              />
-            </div>
-
-            {/* Personalised Household Energy Advisor & Scenario System */}
-            <div>
-              <EnergyAdvisorCard
-                lang={lang}
-                t={t}
-                currentUnits={estimatedUnits}
               />
             </div>
 
