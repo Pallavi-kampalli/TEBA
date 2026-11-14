@@ -1,0 +1,338 @@
+"""
+Telangana Electricity Bill Assistant (TEBA)
+Provenance-Checked Bilingual Explanation Engine (Explain it)
+Compliant with SRS FR-EXP-01 to FR-EXP-12, FR-LNG-01 to FR-LNG-09, BR-02, BR-12, AT-06, AT-15.
+"""
+
+from typing import Dict, Any, List, Set, Optional, Tuple
+import re
+
+# Curated Approved Telugu Glossary (FR-EXP-02, FR-LNG-02)
+TELUGU_GLOSSARY: Dict[str, Dict[str, str]] = {
+    "energy_charges": {
+        "term_te": "విద్యుత్ వినియోగ ఛార్జీలు",
+        "term_en": "Energy Charges",
+        "desc_te": "మీరు నెలలో వినియోగించిన యూనిట్లకు (kWh) టారిఫ్ స్లాబ్ ప్రకారం విధించే ప్రాథమిక ఛార్జీ.",
+        "desc_en": "The consumption-based charge per unit (kWh) calculated as per TGERC slab rates."
+    },
+    "customer_charges": {
+        "term_te": "కస్టమర్ ఛార్జీలు (స్థిర ఛార్జీలు)",
+        "term_en": "Customer / Fixed Charges",
+        "desc_te": "మీటర్ నిర్వహణ మరియు విద్యుత్ లైన్ల భద్రత కోసం ప్రతినెలా చెల్లించవలసిన స్థిరమైన మొత్తం.",
+        "desc_en": "Fixed monthly service charge for meter maintenance and distribution infrastructure."
+    },
+    "electricity_duty": {
+        "term_te": "విద్యుత్ సుంకం (Electricity Duty)",
+        "term_en": "Electricity Duty",
+        "desc_te": "తెలంగాణ ప్రభుత్వం నిర్ణయించిన సుంకం (ప్రతి యూనిట్‌కు 6 పైసలు).",
+        "desc_en": "State statutory duty levied at 6 paise per unit consumed."
+    },
+    "units_consumed": {
+        "term_te": "వినియోగించిన యూనిట్లు",
+        "term_en": "Units Consumed",
+        "desc_te": "ఈ బిల్లింగ్ కాలంలో మీ గృహంలో ఖర్చయిన మొత్తం విద్యుత్ పరిమాణం.",
+        "desc_en": "Total electricity consumed in kiloWatt-hours (kWh) during this billing cycle."
+    },
+    "billing_period": {
+        "term_te": "బిల్లింగ్ కాలం (రోజులు)",
+        "term_en": "Billing Period",
+        "desc_te": "మునుపటి మీటర్ రీడింగ్ నుండి ప్రస్తుత రీడింగ్ వరకు గల రోజుల సంఖ్య.",
+        "desc_en": "The exact number of days between previous and current meter readings."
+    },
+    "subsidy": {
+        "term_te": "ప్రభుత్వ రాయితీ (గృహజ్యోతి)",
+        "term_en": "Govt Subsidy (Gruha Jyothi)",
+        "desc_te": "తెలంగాణ ప్రభుత్వం ద్వారా 200 యూనిట్ల వరకు అందించే ఉచిత విద్యుత్ ప్రయోజనం.",
+        "desc_en": "Financial subsidy provided under Telangana Gruha Jyothi scheme."
+    },
+    "arrears": {
+        "term_te": "పాత బకాయిలు",
+        "term_en": "Arrears / Previous Balance",
+        "desc_te": "మునుపటి బిల్లులలో ఇంకా చెల్లించని మిగిలిన మొత్తం.",
+        "desc_en": "Unpaid balance carried forward from earlier billing cycles."
+    },
+    "adjustments": {
+        "term_te": "సర్దుబాటు ఛార్జీలు (Adjustments)",
+        "term_en": "Adjustments / Surcharges",
+        "desc_te": "ఇంధన ఖర్చుల సర్దుబాటు (FSA) లేదా గత సైకిల్ సవరణలు.",
+        "desc_en": "Fuel cost adjustments, true-up charges, or administrative corrections."
+    }
+}
+
+
+def extract_numbers_from_text(text: str) -> Set[float]:
+    """
+    Extracts all numeric tokens from a text string for provenance verification.
+    """
+    # Match numbers like 142, 640.00, 3.40, 8.52, etc.
+    matches = re.findall(r"(?:₹|\b)(\d+(?:\.\d+)?)\b", text)
+    nums = set()
+    for m in matches:
+        try:
+            val = float(m)
+            nums.add(round(val, 2))
+            nums.add(round(val, 1))
+            nums.add(round(val, 0))
+        except ValueError:
+            pass
+    return nums
+
+
+def verify_numeric_provenance(
+    generated_text: str,
+    allowed_numbers: Set[float],
+    tolerance: float = 1.0
+) -> Tuple[bool, List[float]]:
+    """
+    Provenance Check (FR-EXP-05, AT-06, BR-02):
+    Compares every number in generated text against allowed values supplied by the engine.
+    If an unauthorized/hallucinated number is found, blocks output.
+    """
+    found_numbers = extract_numbers_from_text(generated_text)
+    violations = []
+
+    # Common non-data numbers allowed in prose (like 1, 2, 24, 7, 100 for percentage/slabs, 200 for Gruha Jyothi)
+    whitelist = {0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 24.0, 30.0, 31.0, 50.0, 100.0, 200.0, 300.0, 400.0, 800.0}
+
+    for num in found_numbers:
+        if num in whitelist:
+            continue
+        # Check against allowed numbers
+        is_allowed = False
+        for allowed in allowed_numbers:
+            if abs(num - allowed) <= tolerance:
+                is_allowed = True
+                break
+        if not is_allowed:
+            violations.append(num)
+
+    return len(violations) == 0, violations
+
+
+def build_allowed_numbers_set(calc_result: Dict[str, Any], extracted_fields: Dict[str, Any]) -> Set[float]:
+    """
+    Aggregates all valid numbers from deterministic engine and confirmed extracted values.
+    """
+    nums = set()
+    
+    # From calculation
+    comp = calc_result.get("computed_components", {})
+    for k in ["units", "billing_days", "energy_charges", "customer_charges", "electricity_duty", "subtotal", "subsidy_amount", "net_supported_total"]:
+        if k in comp and comp[k] is not None:
+            v = float(comp[k])
+            nums.add(round(v, 2))
+            nums.add(round(v, 0))
+    
+    for tier in comp.get("slab_breakdown", []):
+        for k in ["units", "rate", "amount"]:
+            if k in tier:
+                v = float(tier[k])
+                nums.add(round(v, 2))
+                nums.add(round(v, 0))
+
+    # From extracted & grand totals
+    for k in ["printed_total", "grand_computed_total", "difference", "arrears", "adjustments"]:
+        if k in calc_result and calc_result[k] is not None:
+            v = float(calc_result[k])
+            nums.add(round(v, 2))
+            nums.add(round(v, 0))
+
+    for k, f_data in extracted_fields.items():
+        if isinstance(f_data, dict) and "value" in f_data:
+            val = f_data["value"]
+            if isinstance(val, (int, float)):
+                nums.add(round(float(val), 2))
+                nums.add(round(float(val), 0))
+
+    return nums
+
+
+def generate_bill_explanation(
+    calc_result: Dict[str, Any],
+    extracted_fields: Dict[str, Any],
+    simulated_hallucinated_text: Optional[str] = None
+) -> Dict[str, Any]:
+    """
+    Produces bilingual explanations for every component, applies provenance check (AT-06),
+    and formats itemized view with certitude badges (verified, calculated, estimated).
+    """
+    allowed_numbers = build_allowed_numbers_set(calc_result, extracted_fields)
+    comp = calc_result.get("computed_components", {})
+
+    units = float(comp.get("units", 0.0))
+    days = int(comp.get("billing_days", 30))
+    printed_total = float(calc_result.get("printed_total", 0.0))
+    grand_total = float(calc_result.get("grand_computed_total", 0.0))
+    match_status = calc_result.get("match_status", "Match")
+    
+    energy_chg = float(comp.get("energy_charges", 0.0))
+    cust_chg = float(comp.get("customer_charges", 0.0))
+    duty = float(comp.get("electricity_duty", 0.0))
+    subsidy = float(comp.get("subsidy_amount", 0.0))
+    arrears = float(calc_result.get("arrears", 0.0))
+    adjustments = float(calc_result.get("adjustments", 0.0))
+
+    # Generate Candidate Text (Simulating LLM constrained explanation)
+    if simulated_hallucinated_text:
+        candidate_summary_en = simulated_hallucinated_text
+        candidate_summary_te = simulated_hallucinated_text
+    else:
+        candidate_summary_te = (
+            f"ఈ నెల {days} రోజుల్లో మీరు {units:.0f} యూనిట్ల విద్యుత్‌ను వినియోగించారు. "
+            f"విద్యుత్ ఛార్జీలు ₹{energy_chg:.2f}, కస్టమర్ ఛార్జీలు ₹{cust_chg:.2f}, సుంకం ₹{duty:.2f}. "
+            f"మొత్తం చెల్లించవలసిన బిల్లు ₹{grand_total:.2f}."
+        )
+        candidate_summary_en = (
+            f"During this {days}-day billing period, you consumed {units:.0f} units of electricity. "
+            f"Energy charges are ₹{energy_chg:.2f}, customer charges are ₹{cust_chg:.2f}, duty is ₹{duty:.2f}. "
+            f"Total payable amount is ₹{grand_total:.2f}."
+        )
+
+    # Perform Provenance Check (AT-06)
+    prov_pass_en, violations_en = verify_numeric_provenance(candidate_summary_en, allowed_numbers)
+    prov_pass_te, violations_te = verify_numeric_provenance(candidate_summary_te, allowed_numbers)
+
+    provenance_passed = prov_pass_en and prov_pass_te
+    fallback_used = not provenance_passed
+
+    if fallback_used:
+        # Fall back to safe deterministic template
+        final_summary_te = (
+            f"ఈ నెల బిల్లు వివరాలు: వినియోగించిన యూనిట్లు {units:.0f}, విద్యుత్ ఛార్జీలు ₹{energy_chg:.2f}, "
+            f"కస్టమర్ ఛార్జీలు ₹{cust_chg:.2f}, సుంకం ₹{duty:.2f}. "
+            f"మొత్తం చెల్లించవలసినది: ₹{grand_total:.2f}."
+        )
+        final_summary_en = (
+            f"Bill details: Units consumed {units:.0f}, Energy charges ₹{energy_chg:.2f}, "
+            f"Customer charges ₹{cust_chg:.2f}, Duty ₹{duty:.2f}. "
+            f"Total payable: ₹{grand_total:.2f}."
+        )
+    else:
+        final_summary_te = candidate_summary_te
+        final_summary_en = candidate_summary_en
+
+    # Itemized Charge Explanations with Certitude Badges (FR-EXP-08, EIR-UI-04)
+    # Badges: 'verified' (from bill image), 'calculated' (by deterministic tariff engine), 'estimated'
+    items: List[Dict[str, Any]] = [
+        {
+            "id": "units",
+            "field_key": "units_consumed",
+            "label_te": "వినియోగించిన యూనిట్లు",
+            "label_en": "Units Consumed",
+            "value_display": f"{units:.0f} kWh",
+            "badge": "verified",
+            "amount": units,
+            "explanation_te": f"ఈ కాలంలో మీటర్ ద్వారా నమోదైన విద్యుత్ పరిమాణం {units:.0f} యూనిట్లు (రోజుకు సగటున {units/max(1, days):.1f} యూనిట్లు).",
+            "explanation_en": f"Net energy registered across {days} days: {units:.0f} units (avg {units/max(1, days):.1f} units/day).",
+            "glossary": TELUGU_GLOSSARY["units_consumed"]
+        },
+        {
+            "id": "energy_charges",
+            "field_key": "energy_charges",
+            "label_te": "విద్యుత్ వినియోగ ఛార్జీలు",
+            "label_en": "Energy Charges",
+            "value_display": f"₹{energy_chg:.2f}",
+            "badge": "calculated",
+            "amount": energy_chg,
+            "explanation_te": f"TGERC స్లాబ్ రేట్ల ప్రకారం {comp.get('assigned_slab_category', 'Domestic')} పరిధిలో లెక్కించబడిన ప్రాథమిక ఛార్జీ.",
+            "explanation_en": f"Base consumption charges computed under TGERC {comp.get('assigned_slab_category', 'Domestic')} slabs.",
+            "slab_breakdown": comp.get("slab_breakdown", []),
+            "glossary": TELUGU_GLOSSARY["energy_charges"]
+        },
+        {
+            "id": "customer_charges",
+            "field_key": "customer_charges",
+            "label_te": "కస్టమర్ / స్థిర ఛార్జీలు",
+            "label_en": "Customer / Fixed Charges",
+            "value_display": f"₹{cust_chg:.2f}",
+            "badge": "calculated",
+            "amount": cust_chg,
+            "explanation_te": f"మీ స్లాబ్ పరిధికి ప్రభుత్వం మరియు డిస్కం నిర్ణయించిన నెలవారీ స్థిర సేవా రుసుము.",
+            "explanation_en": "Fixed monthly service and infrastructure charge mandated by regulatory commission.",
+            "glossary": TELUGU_GLOSSARY["customer_charges"]
+        },
+        {
+            "id": "electricity_duty",
+            "field_key": "electricity_duty",
+            "label_te": "విద్యుత్ సుంకం (ED)",
+            "label_en": "Electricity Duty",
+            "value_display": f"₹{duty:.2f}",
+            "badge": "calculated",
+            "amount": duty,
+            "explanation_te": "రాష్ట్ర ప్రభుత్వం విధించే చట్టబద్ధమైన సుంకం (యూనిట్‌కు 6 పైసలు).",
+            "explanation_en": "State statutory levy mandated at 6 paise (₹0.06) per unit consumed.",
+            "glossary": TELUGU_GLOSSARY["electricity_duty"]
+        }
+    ]
+
+    # Add Gruha Jyothi benefit line if present
+    if subsidy > 0:
+        items.append({
+            "id": "subsidy",
+            "field_key": "subsidy",
+            "label_te": "గృహజ్యోతి ప్రభుత్వ రాయితీ",
+            "label_en": "Gruha Jyothi Govt Subsidy",
+            "value_display": f"- ₹{subsidy:.2f}",
+            "badge": "calculated",
+            "amount": -subsidy,
+            "explanation_te": "గృహజ్యోతి పథకం క్రింద అర్హత కలిగిన 200 యూనిట్ల లోపు వినియోగానికి ప్రభుత్వం అందించిన 100% విద్యుత్ రాయితీ.",
+            "explanation_en": "100% subsidy on energy charges provided by Telangana Govt for eligible consumption under 200 units.",
+            "glossary": TELUGU_GLOSSARY["subsidy"]
+        })
+
+    # Add visible external items
+    if adjustments != 0:
+        items.append({
+            "id": "adjustments",
+            "field_key": "adjustments",
+            "label_te": "సర్దుబాటు ఛార్జీలు",
+            "label_en": "Adjustments / Surcharges",
+            "value_display": f"₹{adjustments:.2f}",
+            "badge": "verified",
+            "amount": adjustments,
+            "explanation_te": "బిల్లులో పేర్కొనబడిన సర్దుబాట్లు లేదా ఇంధన సర్దుబాటు ఛార్జీలు (FSA).",
+            "explanation_en": "Additional adjustments or fuel surcharge noted on printed bill.",
+            "glossary": TELUGU_GLOSSARY["adjustments"]
+        })
+
+    if arrears != 0:
+        items.append({
+            "id": "arrears",
+            "field_key": "arrears",
+            "label_te": "పాత బకాయిలు",
+            "label_en": "Arrears / Past Due",
+            "value_display": f"₹{arrears:.2f}",
+            "badge": "verified",
+            "amount": arrears,
+            "explanation_te": "మునుపటి నెలల నుండి చెల్లించకుండా మిగిలి ఉన్న బకాయి మొత్తం.",
+            "explanation_en": "Unpaid balance carried forward from previous cycles.",
+            "glossary": TELUGU_GLOSSARY["arrears"]
+        })
+
+    # Total Amount
+    items.append({
+        "id": "total",
+        "field_key": "total_amount_payable",
+        "label_te": "మొత్తం చెల్లించవలసినది",
+        "label_en": "Total Amount Payable",
+        "value_display": f"₹{printed_total:.2f}",
+        "badge": "verified",
+        "amount": printed_total,
+        "explanation_te": calc_result.get("explanation_note_te", ""),
+        "explanation_en": calc_result.get("explanation_note_en", ""),
+        "match_status": match_status
+    })
+
+    return {
+        "summary_te": final_summary_te,
+        "summary_en": final_summary_en,
+        "provenance_passed": provenance_passed,
+        "fallback_used": fallback_used,
+        "violations": violations_en + violations_te,
+        "items": items,
+        "match_status": match_status,
+        "difference": calc_result.get("difference", 0.0),
+        "tolerance": calc_result.get("tolerance", 2.5),
+        "explanation_note_te": calc_result.get("explanation_note_te"),
+        "explanation_note_en": calc_result.get("explanation_note_en")
+    }
