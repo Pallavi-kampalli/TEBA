@@ -8,6 +8,7 @@ import { NextMonthScreen } from './components/NextMonthScreen';
 import { SettingsScreen } from './components/SettingsScreen';
 import { SettingsModal } from './components/SettingsModal';
 import { AdminConsole } from './components/AdminConsole';
+import { ExtractedFieldVerification } from './components/ExtractedFieldVerification';
 import { 
   Home, Receipt, History, CalendarDays, Zap, Camera, AlertTriangle, CheckCircle2, ArrowRight
 } from 'lucide-react';
@@ -36,8 +37,22 @@ export default function App() {
   // Bill State
   const [sampleList, setSampleList] = useState([]);
   const [currentBillData, setCurrentBillData] = useState(null);
+
+  // Feature 1: Monthly Consumption History (6 billing cycles)
+  const [consumptionHistory, setConsumptionHistory] = useState([
+    { id: 'h1', month: 'May 2026', units: 110, days: 30, bill_date: '2026-05-15', total: 490 },
+    { id: 'h2', month: 'Jun 2026', units: 125, days: 31, bill_date: '2026-06-15', total: 558 },
+    { id: 'h3', month: 'Jul 2026', units: 130, days: 30, bill_date: '2026-07-15', total: 582 },
+    { id: 'h4', month: 'Aug 2026', units: 120, days: 28, bill_date: '2026-08-15', total: 533 },
+    { id: 'h5', month: 'Sep 2026', units: 135, days: 30, bill_date: '2026-09-15', total: 605 },
+    { id: 'h6', month: 'Oct 2026', units: 142, days: 30, bill_date: '2026-10-15', total: 640 },
+  ]);
+  const [forecastData, setForecastData] = useState(null);
+
+  // Feature 2: Extracted Field Verification State
+  const [verificationData, setVerificationData] = useState(null);
   
-  // Upload & Verification States: 'idle' | 'loading' | 'unclear_photo' | 'confirm_uncertain'
+  // Upload & Verification States: 'idle' | 'loading' | 'unclear_photo' | 'verifying' | 'confirm_uncertain'
   const [uploadState, setUploadState] = useState('idle');
   const [unclearError, setUnclearError] = useState(null);
   const [uncertainReviewData, setUncertainReviewData] = useState(null);
@@ -50,7 +65,33 @@ export default function App() {
     document.documentElement.lang = lang;
   }, [lang]);
 
-  // Load sample bills list on mount (filter out developer/tester fixtures from normal household view)
+  // Fetch forecast using the existing forecast_engine API
+  const updateForecastFromHistory = async (historyList) => {
+    try {
+      const historyPayload = historyList.map(h => ({
+        units_consumed: Number(h.units || h.units_consumed || 0),
+        billing_days: Number(h.days || h.billing_days || 30),
+        total_amount_payable: Number(h.total || 0),
+        bill_date: h.bill_date || '2026-10-15'
+      }));
+
+      const res = await fetch('/api/bill/forecast', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          history: historyPayload,
+          forecast_days: 30,
+          gruha_jyothi_enrolled: false
+        })
+      });
+      const data = await res.json();
+      setForecastData(data);
+    } catch (err) {
+      console.error('Forecast fetch failed:', err);
+    }
+  };
+
+  // Load sample bills list on mount and compute initial forecast
   useEffect(() => {
     fetch('/api/samples')
       .then(res => res.json())
@@ -61,6 +102,9 @@ export default function App() {
         }
       })
       .catch(console.error);
+
+    // Initial forecast based on default 6-cycle history
+    updateForecastFromHistory(consumptionHistory);
 
     // Pre-load default standard bill
     loadBillById('tgspdcl_standard_142');
@@ -131,51 +175,67 @@ export default function App() {
         return;
       }
 
-      // If there are uncertain/unreadable fields, ask user to confirm ONLY those fields
-      if (ext.has_uncertain_fields && ext.uncertain_fields?.length > 0) {
-        const initUncertain = {};
-        ext.uncertain_fields.forEach(f => {
-          initUncertain[f.field] = f.value;
-        });
-        setConfirmedFormValues(initUncertain);
-        setUncertainReviewData({
-          sample_id: ext.sample_id || 'custom_upload',
-          rawExtracted: ext.fields,
-          uncertainList: ext.uncertain_fields
-        });
-        setUploadState('confirm_uncertain');
-        return;
-      }
+      // Feature 2: Route directly to dedicated Extracted Field Verification screen
+      setVerificationData(ext);
+      setUploadState('verifying');
+    } catch (err) {
+      console.error('File upload failed:', err);
+      setUploadState('unclear_photo');
+    }
+  };
 
-      // If all fields are clearly extracted, compute immediately
+  // Feature 2: Confirm Extracted Field Verification and recompute deterministically
+  const handleConfirmVerification = async (confirmedFields) => {
+    setUploadState('loading');
+    try {
       const initFields = {};
-      Object.entries(ext.fields || {}).forEach(([k, v]) => {
-        initFields[k] = v.value;
+      Object.entries(confirmedFields || {}).forEach(([k, v]) => {
+        initFields[k] = (v && typeof v === 'object' && 'value' in v) ? v.value : v;
       });
 
       const calcRes = await fetch('/api/bill/calculate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          sample_id: 'custom_upload',
+          sample_id: verificationData?.sample_id || 'verified_bill',
           fields: initFields,
           user_enrolled_gj: true
         })
       });
       const calcData = await calcRes.json();
 
-      setCurrentBillData({
-        sample_id: 'custom_upload',
-        fields: ext.fields,
+      const newBill = {
+        sample_id: verificationData?.sample_id || 'verified_bill',
+        fields: confirmedFields,
         calculation: calcData.calculation,
         explanation: calcData.explanation
+      };
+      setCurrentBillData(newBill);
+
+      // Feature 1: Update latest billing cycle in Monthly Consumption History
+      const verifiedUnits = Number(initFields.units_consumed ?? initFields.units ?? 142);
+      const verifiedDays = Number(initFields.billing_days ?? 30);
+      const verifiedPayable = Number(calcData.calculation?.grand_computed_total ?? initFields.total_amount_payable ?? 640);
+
+      setConsumptionHistory(prev => {
+        const nextHist = [...prev];
+        if (nextHist.length > 0) {
+          nextHist[nextHist.length - 1] = {
+            ...nextHist[nextHist.length - 1],
+            units: verifiedUnits,
+            days: verifiedDays,
+            total: verifiedPayable
+          };
+        }
+        updateForecastFromHistory(nextHist);
+        return nextHist;
       });
 
       setUploadState('idle');
-      setActiveTab('mybill');
+      setActiveTab('home');
     } catch (err) {
-      console.error('File upload failed:', err);
-      setUploadState('unclear_photo');
+      console.error('Calculation after verification failed:', err);
+      setUploadState('idle');
     }
   };
 
@@ -220,9 +280,23 @@ export default function App() {
     }
   };
 
-  const handleSelectSample = (sampleId) => {
-    loadBillById(sampleId);
-    setActiveTab('mybill');
+  const handleSelectSample = async (sampleId) => {
+    setUploadState('loading');
+    try {
+      const formData = new FormData();
+      formData.append('sample_id', sampleId);
+
+      const procRes = await fetch('/api/bill/process', {
+        method: 'POST',
+        body: formData
+      });
+      const ext = await procRes.json();
+      setVerificationData(ext);
+      setUploadState('verifying');
+    } catch (err) {
+      console.error('Failed to load sample for verification:', err);
+      setUploadState('idle');
+    }
   };
 
   const handleSelectLanguage = (newLang) => {
@@ -365,55 +439,18 @@ export default function App() {
           </div>
         )}
 
-        {/* State C: Missing / Uncertain Fields Confirmation Screen (No confidence scores!) */}
-        {uploadState === 'confirm_uncertain' && uncertainReviewData && (
-          <div className="confirm-fields-box">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.5rem' }}>
-              <div style={{ padding: '8px', background: '#e0f2fe', borderRadius: '50%', color: '#0284c7' }}>
-                <CheckCircle2 size={24} />
-              </div>
-              <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#0f766e' }}>
-                {t.confirmFieldsTitle}
-              </h3>
-            </div>
-
-            <p style={{ fontSize: '0.92rem', color: '#475569', marginBottom: '1.5rem', lineHeight: 1.5 }}>
-              {t.confirmFieldsSub}
-            </p>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '1.75rem' }}>
-              {uncertainReviewData.uncertainList.map((item) => {
-                const label = lang === 'te' ? item.label_te : item.label_en;
-                return (
-                  <div key={item.field} className="confirm-form-group">
-                    <label className="confirm-form-label">
-                      {label}
-                    </label>
-                    <input
-                      type="text"
-                      className="confirm-form-input"
-                      value={confirmedFormValues[item.field] ?? ''}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setConfirmedFormValues(prev => ({
-                          ...prev,
-                          [item.field]: val
-                        }));
-                      }}
-                    />
-                  </div>
-                );
-              })}
-            </div>
-
-            <button
-              onClick={handleConfirmUncertainFields}
-              className="big-button-primary"
-            >
-              <span>{t.confirmAndContinueBtn}</span>
-              <ArrowRight size={20} />
-            </button>
-          </div>
+        {/* State C: Feature 2 - Dedicated Extracted Field Verification Screen */}
+        {uploadState === 'verifying' && verificationData && (
+          <ExtractedFieldVerification
+            extractedData={verificationData}
+            lang={lang}
+            t={t}
+            onConfirm={handleConfirmVerification}
+            onCancel={() => {
+              setUploadState('idle');
+              setActiveTab('home');
+            }}
+          />
         )}
 
         {/* State D: Standard Screen Views */}
@@ -424,6 +461,8 @@ export default function App() {
                 lang={lang}
                 t={t}
                 currentBillData={currentBillData}
+                consumptionHistory={consumptionHistory}
+                forecastData={forecastData}
                 savedAppliances={savedAppliances}
                 onNavigateToSettings={() => {
                   setUploadState('idle');
@@ -432,6 +471,12 @@ export default function App() {
                 onNavigateToMyBill={() => {
                   setUploadState('idle');
                   setActiveTab('mybill');
+                }}
+                onNavigateToVerification={() => {
+                  if (currentBillData) {
+                    setVerificationData(currentBillData);
+                    setUploadState('verifying');
+                  }
                 }}
                 onUploadFile={handleUploadFile}
                 onSelectSample={handleSelectSample}

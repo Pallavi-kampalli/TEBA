@@ -138,11 +138,24 @@ def build_allowed_numbers_set(calc_result: Dict[str, Any], extracted_fields: Dic
             nums.add(round(v, 0))
 
     for k, f_data in extracted_fields.items():
-        if isinstance(f_data, dict) and "value" in f_data:
-            val = f_data["value"]
-            if isinstance(val, (int, float)):
-                nums.add(round(float(val), 2))
-                nums.add(round(float(val), 0))
+        val = f_data["value"] if isinstance(f_data, dict) and "value" in f_data else f_data
+        if isinstance(val, (int, float)):
+            nums.add(round(float(val), 2))
+            nums.add(round(float(val), 0))
+
+    # Add meter readings difference if readings present
+    prev_r = extracted_fields.get("previous_reading")
+    curr_r = extracted_fields.get("current_reading")
+    if prev_r is not None and curr_r is not None:
+        try:
+            p_val = float(prev_r["value"] if isinstance(prev_r, dict) else prev_r)
+            c_val = float(curr_r["value"] if isinstance(curr_r, dict) else curr_r)
+            diff_r = abs(c_val - p_val)
+            nums.add(round(p_val, 0))
+            nums.add(round(c_val, 0))
+            nums.add(round(diff_r, 0))
+        except (ValueError, TypeError):
+            pass
 
     return nums
 
@@ -172,17 +185,34 @@ def generate_bill_explanation(
     arrears = float(calc_result.get("arrears", 0.0))
     adjustments = float(calc_result.get("adjustments", 0.0))
 
+    # Extract meter reading context if available
+    prev_field = extracted_fields.get("previous_reading")
+    curr_field = extracted_fields.get("current_reading")
+    readings_prefix_en = ""
+    readings_prefix_te = ""
+    if prev_field is not None and curr_field is not None:
+        try:
+            pv = float(prev_field["value"] if isinstance(prev_field, dict) else prev_field)
+            cv = float(curr_field["value"] if isinstance(curr_field, dict) else curr_field)
+            diff_u = round(abs(cv - pv), 1)
+            readings_prefix_en = f"Your previous meter reading was {pv:.0f} and your current reading is {cv:.0f}. This means the difference between the readings is {diff_u:.0f} units. "
+            readings_prefix_te = f"మీ మునుపటి మీటర్ రీడింగ్ {pv:.0f} మరియు ప్రస్తుత రీడింగ్ {cv:.0f}. రీడింగుల మధ్య వ్యత్యాసం {diff_u:.0f} యూనిట్లు. "
+        except (ValueError, TypeError):
+            pass
+
     # Generate Candidate Text (Simulating LLM constrained explanation)
     if simulated_hallucinated_text:
         candidate_summary_en = simulated_hallucinated_text
         candidate_summary_te = simulated_hallucinated_text
     else:
         candidate_summary_te = (
-            f"ఈ నెల {days} రోజుల్లో మీరు {units:.0f} యూనిట్ల విద్యుత్‌ను వినియోగించారు. "
+            f"{readings_prefix_te}"
+            f"ఈ {days} రోజుల బిల్లింగ్ కాలంలో మీరు {units:.0f} యూనిట్ల విద్యుత్‌ను వినియోగించారు. "
             f"విద్యుత్ ఛార్జీలు ₹{energy_chg:.2f}, కస్టమర్ ఛార్జీలు ₹{cust_chg:.2f}, సుంకం ₹{duty:.2f}. "
             f"మొత్తం చెల్లించవలసిన బిల్లు ₹{grand_total:.2f}."
         )
         candidate_summary_en = (
+            f"{readings_prefix_en}"
             f"During this {days}-day billing period, you consumed {units:.0f} units of electricity. "
             f"Energy charges are ₹{energy_chg:.2f}, customer charges are ₹{cust_chg:.2f}, duty is ₹{duty:.2f}. "
             f"Total payable amount is ₹{grand_total:.2f}."
@@ -198,11 +228,13 @@ def generate_bill_explanation(
     if fallback_used:
         # Fall back to safe deterministic template
         final_summary_te = (
-            f"ఈ నెల బిల్లు వివరాలు: వినియోగించిన యూనిట్లు {units:.0f}, విద్యుత్ ఛార్జీలు ₹{energy_chg:.2f}, "
+            f"{readings_prefix_te}"
+            f"వినియోగించిన యూనిట్లు {units:.0f}, విద్యుత్ ఛార్జీలు ₹{energy_chg:.2f}, "
             f"కస్టమర్ ఛార్జీలు ₹{cust_chg:.2f}, సుంకం ₹{duty:.2f}. "
             f"మొత్తం చెల్లించవలసినది: ₹{grand_total:.2f}."
         )
         final_summary_en = (
+            f"{readings_prefix_en}"
             f"Bill details: Units consumed {units:.0f}, Energy charges ₹{energy_chg:.2f}, "
             f"Customer charges ₹{cust_chg:.2f}, Duty ₹{duty:.2f}. "
             f"Total payable: ₹{grand_total:.2f}."

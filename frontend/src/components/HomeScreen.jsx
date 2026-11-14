@@ -1,19 +1,23 @@
 import React, { useRef, useState } from 'react';
 import { 
   Camera, Upload, Sparkles, BookOpen, TrendingUp, HelpCircle, 
-  ArrowRight, CheckCircle2, AlertCircle, Zap, Settings, ShieldCheck, ChevronRight
+  ArrowRight, CheckCircle2, AlertCircle, Zap, Settings, ShieldCheck, ChevronRight, Edit3
 } from 'lucide-react';
+import { MonthlyConsumptionChart } from './MonthlyConsumptionChart';
 
 export function HomeScreen({ 
   lang, 
   t, 
   currentBillData,
-  savedAppliances,
+  consumptionHistory = [],
+  forecastData = null,
+  savedAppliances = [],
   onNavigateToSettings,
   onNavigateToMyBill,
+  onNavigateToVerification,
   onUploadFile, 
   onSelectSample, 
-  sampleList 
+  sampleList = []
 }) {
   const cameraInputRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -35,8 +39,8 @@ export function HomeScreen({
 
   // Bill snapshot values
   const fields = currentBillData?.fields || {};
-  const currentUnits = fields.units?.value ?? 142;
-  const currentNet = fields.net_amount?.value ?? fields.total_amount?.value ?? 640;
+  const currentUnits = fields.units?.value ?? fields.units_consumed?.value ?? 142;
+  const currentNet = fields.net_amount?.value ?? fields.total_amount?.value ?? fields.total_amount_payable?.value ?? 640;
   const dueDate = fields.due_date?.value || '25/10/2026';
 
   // Baseline comparison values (120 units vs current)
@@ -144,21 +148,40 @@ export function HomeScreen({
             </div>
           </div>
 
-          <button
-            onClick={onNavigateToMyBill}
-            className="snapshot-details-btn"
-          >
-            <span>{t.whyThisAmount || (lang === 'te' ? 'పూర్తి వివరాలు చూడండి' : 'View Bill Details')}</span>
-            <ArrowRight size={18} />
-          </button>
+          <div className="snapshot-actions-pair">
+            <button
+              onClick={onNavigateToMyBill}
+              className="snapshot-details-btn"
+            >
+              <span>{t.whyThisAmount || (lang === 'te' ? 'పూర్తి వివరాలు చూడండి' : 'View Bill Details')}</span>
+              <ArrowRight size={18} />
+            </button>
+
+            <button
+              onClick={onNavigateToVerification}
+              className="snapshot-edit-btn"
+              title={t.editBillDetailsBtn}
+            >
+              <Edit3 size={15} />
+              <span>{lang === 'te' ? 'వివరాలు పరిశీలించండి' : 'Verify Details'}</span>
+            </button>
+          </div>
         </div>
       </div>
 
       {/* ============================================================ */}
-      {/* ROW 2: Bill Comparison + Gruha Jyothi Status Overview        */}
+      {/* ROW 2: Monthly Consumption History Chart + Bill Comparison   */}
       {/* ============================================================ */}
       <div className="dashboard-grid-row-2">
-        {/* Left: Contextual Bill Comparison */}
+        {/* Left: Monthly Consumption History (kWh) Dashboard */}
+        <MonthlyConsumptionChart
+          history={consumptionHistory}
+          forecastData={forecastData}
+          lang={lang}
+          t={t}
+        />
+
+        {/* Right: Contextual Bill Comparison */}
         <div className="dashboard-card">
           <div className="card-top-header">
             <div className="card-header-icon blue-bg">
@@ -214,62 +237,6 @@ export function HomeScreen({
               ? `${lang === 'te' ? 'గత నెల కంటే ' : ''}₹${Math.abs(amountDiff)} ${lang === 'te' ? 'అధికం' : 'more than last month'} (+${unitDiff} ${t.unitsSuffix})`
               : `${lang === 'te' ? 'గత నెల కంటే ' : ''}₹${Math.abs(amountDiff)} ${lang === 'te' ? 'తక్కువ' : 'less than last month'}`
             }
-          </div>
-        </div>
-
-        {/* Right: Gruha Jyothi 200-Unit Consumption Overview */}
-        <div className="dashboard-card">
-          <div className="card-top-header">
-            <div className="card-header-icon green-bg">
-              <Zap size={20} />
-            </div>
-            <div>
-              <h3 className="card-header-title">
-                {t.gruhaTitle || t.gjCardTitle || (lang === 'te' ? 'గృహజ్యోతి పథకం (Gruha Jyothi)' : 'Gruha Jyothi Scheme')}
-              </h3>
-              <p className="card-header-sub">
-                {t.gruhaSub || t.gjCardSubtitle || (lang === 'te' ? 'పథకం మీ విద్యుత్ బిల్లును ఎలా ప్రభావితం చేస్తుందో తెలుసుకోండి' : 'Want to understand how the scheme may affect your electricity bill?')}
-              </p>
-            </div>
-          </div>
-
-          <div className="gruha-visual-box">
-            <div className="gruha-units-callout">
-              <span className="units-big">{currentUnits}</span>
-              <span className="units-denom">/ 200 {t.unitsSuffix}</span>
-            </div>
-
-            <div className="progress-track-wrap">
-              <div 
-                className={`progress-fill-bar ${currentUnits <= 200 ? 'within' : 'exceeded'}`}
-                style={{ width: `${Math.min(100, (currentUnits / 200) * 100)}%` }}
-              />
-            </div>
-
-            <div className="gruha-status-pill-row">
-              {currentUnits <= 200 ? (
-                <div className="status-badge-green">
-                  <CheckCircle2 size={16} />
-                  <span>
-                    {t.gruhaBelowThreshold || t.gjUsageBelow || (lang === 'te' ? 'మీ వాడకం 200 యూనిట్ల లోపే ఉంది' : 'Your usage is below 200 units')}
-                  </span>
-                </div>
-              ) : (
-                <div className="status-badge-amber">
-                  <AlertCircle size={16} />
-                  <span>
-                    {t.gruhaAboveThreshold || t.gjUsageAbove || (lang === 'te' ? 'మీ వాడకం 200 యూనిట్లు దాటింది' : 'Your usage is above 200 units')}
-                  </span>
-                </div>
-              )}
-            </div>
-
-            <p className="gruha-official-disclaimer">
-              <ShieldCheck size={16} className="inline-icon" />
-              <span>
-                {t.gruhaDisclaimer || t.gjDisclaimerNotice || (lang === 'te' ? 'గమనిక: పథకం తుది అర్హత అధికారిక ప్రభుత్వ నిబంధనలపై ఆధారపడి ఉంటుంది. కేవలం వాడకం ఆధారంగా మాత్రమే నిర్ధారించబడదు.' : 'Important: Scheme eligibility depends on official government conditions and cannot be confirmed using consumption alone.')}
-              </span>
-            </p>
           </div>
         </div>
       </div>
@@ -382,31 +349,90 @@ export function HomeScreen({
       </div>
 
       {/* ============================================================ */}
-      {/* ROW 4: Three Simple Household Benefits (Desktop 3-Column)    */}
+      {/* ROW 4: Gruha Jyothi Status + 3 Simple Household Benefits     */}
       {/* ============================================================ */}
       <div className="dashboard-grid-row-4">
-        <div className="benefit-col-card">
-          <div className="benefit-icon-badge green-badge">
-            <BookOpen size={24} />
+        {/* Left: Gruha Jyothi 200-Unit Consumption Overview */}
+        <div className="dashboard-card">
+          <div className="card-top-header">
+            <div className="card-header-icon green-bg">
+              <Zap size={20} />
+            </div>
+            <div>
+              <h3 className="card-header-title">
+                {t.gruhaTitle || t.gjCardTitle || (lang === 'te' ? 'గృహజ్యోతి పథకం (Gruha Jyothi)' : 'Gruha Jyothi Scheme')}
+              </h3>
+              <p className="card-header-sub">
+                {t.gruhaSub || t.gjCardSubtitle || (lang === 'te' ? 'పథకం మీ విద్యుత్ బిల్లును ఎలా ప్రభావితం చేస్తుందో తెలుసుకోండి' : 'Want to understand how the scheme may affect your electricity bill?')}
+              </p>
+            </div>
           </div>
-          <h4 className="benefit-title">{t.benefit1Title}</h4>
-          <p className="benefit-desc">{t.benefit1Desc}</p>
+
+          <div className="gruha-visual-box">
+            <div className="gruha-units-callout">
+              <span className="units-big">{currentUnits}</span>
+              <span className="units-denom">/ 200 {t.unitsSuffix}</span>
+            </div>
+
+            <div className="progress-track-wrap">
+              <div 
+                className={`progress-fill-bar ${currentUnits <= 200 ? 'within' : 'exceeded'}`}
+                style={{ width: `${Math.min(100, (currentUnits / 200) * 100)}%` }}
+              />
+            </div>
+
+            <div className="gruha-status-pill-row">
+              {currentUnits <= 200 ? (
+                <div className="status-badge-green">
+                  <CheckCircle2 size={16} />
+                  <span>
+                    {t.gruhaBelowThreshold || t.gjUsageBelow || (lang === 'te' ? 'మీ వాడకం 200 యూనిట్ల లోపే ఉంది' : 'Your usage is below 200 units')}
+                  </span>
+                </div>
+              ) : (
+                <div className="status-badge-amber">
+                  <AlertCircle size={16} />
+                  <span>
+                    {t.gruhaAboveThreshold || t.gjUsageAbove || (lang === 'te' ? 'మీ వాడకం 200 యూనిట్లు దాటింది' : 'Your usage is above 200 units')}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <p className="gruha-official-disclaimer">
+              <ShieldCheck size={16} className="inline-icon" />
+              <span>
+                {t.gruhaDisclaimer || t.gjDisclaimerNotice || (lang === 'te' ? 'గమనిక: పథకం తుది అర్హత అధికారిక ప్రభుత్వ నిబంధనలపై ఆధారపడి ఉంటుంది. కేవలం వాడకం ఆధారంగా మాత్రమే నిర్ధారించబడదు.' : 'Important: Scheme eligibility depends on official government conditions and cannot be confirmed using consumption alone.')}
+              </span>
+            </p>
+          </div>
         </div>
 
-        <div className="benefit-col-card">
-          <div className="benefit-icon-badge blue-badge">
-            <TrendingUp size={24} />
+        {/* Right: 3 Simple Household Benefits Grid */}
+        <div className="benefits-3-column-grid">
+          <div className="benefit-col-card">
+            <div className="benefit-icon-badge green-badge">
+              <BookOpen size={24} />
+            </div>
+            <h4 className="benefit-title">{t.benefit1Title}</h4>
+            <p className="benefit-desc">{t.benefit1Desc}</p>
           </div>
-          <h4 className="benefit-title">{t.benefit2Title}</h4>
-          <p className="benefit-desc">{t.benefit2Desc}</p>
-        </div>
 
-        <div className="benefit-col-card">
-          <div className="benefit-icon-badge amber-badge">
-            <HelpCircle size={24} />
+          <div className="benefit-col-card">
+            <div className="benefit-icon-badge blue-badge">
+              <TrendingUp size={24} />
+            </div>
+            <h4 className="benefit-title">{t.benefit2Title}</h4>
+            <p className="benefit-desc">{t.benefit2Desc}</p>
           </div>
-          <h4 className="benefit-title">{t.benefit3Title}</h4>
-          <p className="benefit-desc">{t.benefit3Desc}</p>
+
+          <div className="benefit-col-card">
+            <div className="benefit-icon-badge amber-badge">
+              <HelpCircle size={24} />
+            </div>
+            <h4 className="benefit-title">{t.benefit3Title}</h4>
+            <p className="benefit-desc">{t.benefit3Desc}</p>
+          </div>
         </div>
       </div>
 
