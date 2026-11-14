@@ -57,6 +57,26 @@ class PrivacyDeleteRequest(BaseModel):
     session_id: str
 
 
+class AdminAuthRequest(BaseModel):
+    passcode: str
+
+
+@router.post("/admin/auth")
+def verify_admin_auth(req: AdminAuthRequest):
+    """
+    Administrative & developer credential gate.
+    Protects acceptance test runners, debug tools, and tariff engine inspection.
+    """
+    authorized_keys = ["admin123", "teba_admin_2026", "teba@energy2026"]
+    if req.passcode.strip() in authorized_keys:
+        return {
+            "authorized": True,
+            "role": "system_administrator",
+            "token": "teba-admin-session-token"
+        }
+    raise HTTPException(status_code=401, detail="Unauthorized: Invalid administrative credentials.")
+
+
 @router.get("/health")
 def health():
     return {
