@@ -1,7 +1,20 @@
 import React, { useRef, useState } from 'react';
-import { Camera, Upload, Sparkles, BookOpen, TrendingUp, HelpCircle } from 'lucide-react';
+import { 
+  Camera, Upload, Sparkles, BookOpen, TrendingUp, HelpCircle, 
+  ArrowRight, CheckCircle2, AlertCircle, Zap, Settings, ShieldCheck, ChevronRight
+} from 'lucide-react';
 
-export function HomeScreen({ lang, t, onUploadFile, onSelectSample, sampleList }) {
+export function HomeScreen({ 
+  lang, 
+  t, 
+  currentBillData,
+  savedAppliances,
+  onNavigateToSettings,
+  onNavigateToMyBill,
+  onUploadFile, 
+  onSelectSample, 
+  sampleList 
+}) {
   const cameraInputRef = useRef(null);
   const fileInputRef = useRef(null);
   const [showSampleModal, setShowSampleModal] = useState(false);
@@ -20,130 +33,362 @@ export function HomeScreen({ lang, t, onUploadFile, onSelectSample, sampleList }
     }
   };
 
+  // Bill snapshot values
+  const fields = currentBillData?.fields || {};
+  const currentUnits = fields.units?.value ?? 142;
+  const currentNet = fields.net_amount?.value ?? fields.total_amount?.value ?? 640;
+  const dueDate = fields.due_date?.value || '25/10/2026';
+
+  // Baseline comparison values (120 units vs current)
+  const prevUnits = 120;
+  const prevAmount = 510;
+  const unitDiff = currentUnits - prevUnits;
+  const amountDiff = currentNet - prevAmount;
+  const isConsumptionIncreased = unitDiff > 0;
+
+  // Selected appliances list
+  const hasAppliances = savedAppliances && savedAppliances.length > 0;
+
   return (
-    <div>
-      {/* Welcome Hero Box */}
-      <div className="friendly-card" style={{ textAlign: 'center', padding: '2rem 1.5rem', background: 'linear-gradient(180deg, #ffffff 0%, #f0fdfa 100%)' }}>
-        <div style={{ display: 'inline-flex', padding: '12px', background: '#ccfbf1', borderRadius: '50%', color: '#0f766e', marginBottom: '1rem' }}>
-          <Sparkles size={32} />
+    <div className="home-dashboard-wrapper">
+      {/* ============================================================ */}
+      {/* ROW 1: Welcome Header & Quick Actions + Current Bill Snapshot */}
+      {/* ============================================================ */}
+      <div className="dashboard-grid-row-1">
+        {/* Left: Welcome & Primary Upload Card */}
+        <div className="home-hero-card">
+          <div className="hero-badge-wrap">
+            <div className="hero-icon-bubble">
+              <Sparkles size={28} />
+            </div>
+            <div>
+              <h2 className="hero-title">{t.welcomeHeading}</h2>
+              <p className="hero-subtitle">{t.welcomeSubheading}</p>
+            </div>
+          </div>
+
+          {/* Primary Action Buttons (Take Photo & Upload Bill) */}
+          <div className="hero-actions-container">
+            <button
+              onClick={() => cameraInputRef.current?.click()}
+              className="action-btn-camera"
+              aria-label={t.takePhotoBtn}
+            >
+              <Camera size={22} />
+              <span>{t.takePhotoBtn}</span>
+            </button>
+            <input
+              ref={cameraInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              capture="environment"
+              onChange={handleCameraChange}
+              style={{ display: 'none' }}
+            />
+
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              className="action-btn-upload"
+              aria-label={t.uploadBillBtn}
+            >
+              <Upload size={20} />
+              <span>{t.uploadBillBtn}</span>
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,application/pdf"
+              onChange={handleFileChange}
+              style={{ display: 'none' }}
+            />
+          </div>
+
+          <div className="hero-footer-hints">
+            <span className="file-format-text">{t.supportedFormatsHint}</span>
+            <span className="format-dot">•</span>
+            <button
+              onClick={() => setShowSampleModal(true)}
+              className="sample-bill-link"
+            >
+              {t.trySampleLink}
+            </button>
+          </div>
         </div>
 
-        <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#132a24', marginBottom: '0.6rem', lineHeight: 1.3 }}>
-          {t.welcomeHeading}
-        </h2>
-        
-        <p style={{ fontSize: '1rem', color: '#4b635c', maxWidth: '520px', margin: '0 auto 1.5rem', lineHeight: 1.5 }}>
-          {t.welcomeSubheading}
-        </p>
+        {/* Right: Current Bill Snapshot Card */}
+        <div className="current-bill-snapshot-card">
+          <div className="snapshot-header">
+            <span className="snapshot-label">{t.billTitle}</span>
+            <span className="snapshot-tag">{t.currentBillBadge}</span>
+          </div>
 
-        {/* The Two Main Action Buttons */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', maxWidth: '440px', margin: '0 auto' }}>
-          {/* 1. Take a Photo Button (Camera trigger) */}
+          <div className="snapshot-amount-row">
+            <span className="snapshot-currency">₹</span>
+            <span className="snapshot-amount">{currentNet}</span>
+          </div>
+
+          <div className="snapshot-meta-grid">
+            <div className="snapshot-meta-item">
+              <span className="meta-label">{t.payByLabel}:</span>
+              <strong className="meta-value">{dueDate}</strong>
+            </div>
+            <div className="snapshot-meta-item">
+              <span className="meta-label">{t.consumedUnitsLabel}:</span>
+              <strong className="meta-value">{currentUnits} {t.unitsSuffix}</strong>
+            </div>
+          </div>
+
           <button
-            onClick={() => cameraInputRef.current?.click()}
-            className="big-button-primary"
-            aria-label={t.takePhotoBtn}
+            onClick={onNavigateToMyBill}
+            className="snapshot-details-btn"
           >
-            <Camera size={24} />
-            <span>{t.takePhotoBtn}</span>
-          </button>
-          <input
-            ref={cameraInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            capture="environment"
-            onChange={handleCameraChange}
-            style={{ display: 'none' }}
-          />
-
-          {/* 2. Upload Bill Button (File / PDF selector) */}
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            className="big-button-secondary"
-            style={{ margin: 0 }}
-            aria-label={t.uploadBillBtn}
-          >
-            <Upload size={22} />
-            <span>{t.uploadBillBtn}</span>
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp,application/pdf"
-            onChange={handleFileChange}
-            style={{ display: 'none' }}
-          />
-        </div>
-
-        <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '10px' }}>
-          {t.supportedFormatsHint}
-        </div>
-
-        {/* Secondary Try with Sample Bill Link */}
-        <div style={{ marginTop: '1rem' }}>
-          <button
-            onClick={() => setShowSampleModal(true)}
-            style={{
-              background: 'none', border: 'none', color: '#0f766e', fontWeight: 700,
-              fontSize: '0.92rem', cursor: 'pointer', textDecoration: 'underline', padding: '4px 8px'
-            }}
-          >
-            {t.trySampleLink}
+            <span>{t.whyThisAmount}</span>
+            <ArrowRight size={18} />
           </button>
         </div>
       </div>
 
-      {/* Three Simple Benefits */}
-      <div style={{ marginTop: '1.5rem' }}>
-        <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0f766e', marginBottom: '1rem', paddingLeft: '4px' }}>
-          {t.howAssistantHelps}
-        </h3>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-          {/* Benefit 1 */}
-          <div className="friendly-card" style={{ padding: '1.2rem', display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
-            <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#f0fdf4', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <BookOpen size={22} />
+      {/* ============================================================ */}
+      {/* ROW 2: Bill Comparison + Gruha Jyothi Status Overview        */}
+      {/* ============================================================ */}
+      <div className="dashboard-grid-row-2">
+        {/* Left: Contextual Bill Comparison */}
+        <div className="dashboard-card">
+          <div className="card-top-header">
+            <div className="card-header-icon blue-bg">
+              <TrendingUp size={20} />
             </div>
-            <div>
-              <h4 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#132a24' }}>
-                {t.benefit1Title}
-              </h4>
-              <p style={{ fontSize: '0.9rem', color: '#4b635c', marginTop: '3px' }}>
-                {t.benefit1Desc}
-              </p>
+            <h3 className="card-header-title">{t.comparisonTitle}</h3>
+          </div>
+
+          {/* Contextual neutral note without blaming any appliance */}
+          {isConsumptionIncreased ? (
+            <div className="contextual-alert-box alert-amber">
+              <AlertCircle size={20} className="flex-shrink-0" />
+              <p className="alert-text">{t.consumptionIncreasedNotice}</p>
+            </div>
+          ) : (
+            <div className="contextual-alert-box alert-green">
+              <CheckCircle2 size={20} className="flex-shrink-0" />
+              <p className="alert-text">{t.consumptionDecreasedNotice}</p>
+            </div>
+          )}
+
+          {/* Simple previous vs current bar chart comparison */}
+          <div className="comparison-bars-container">
+            <div className="comparison-bar-col">
+              <span className="bar-val-label">₹{prevAmount}</span>
+              <div className="bar-track">
+                <div 
+                  className="bar-fill prev-fill" 
+                  style={{ height: `${Math.min(100, Math.round((prevAmount / Math.max(prevAmount, currentNet)) * 100))}%` }}
+                />
+              </div>
+              <span className="bar-month-label">{t.previousMonthLabel}</span>
+              <span className="bar-units-label">{prevUnits} {t.unitsSuffix}</span>
+            </div>
+
+            <div className="comparison-bar-col">
+              <span className="bar-val-label current-text">₹{currentNet}</span>
+              <div className="bar-track">
+                <div 
+                  className="bar-fill curr-fill" 
+                  style={{ height: '100%' }}
+                />
+              </div>
+              <span className="bar-month-label font-bold">{t.currentMonthLabel}</span>
+              <span className="bar-units-label">{currentUnits} {t.unitsSuffix}</span>
             </div>
           </div>
 
-          {/* Benefit 2 */}
-          <div className="friendly-card" style={{ padding: '1.2rem', display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
-            <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#eff6ff', color: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <TrendingUp size={22} />
+          <div className="comparison-summary-badge">
+            {isConsumptionIncreased 
+              ? `${lang === 'te' ? 'గత నెల కంటే ' : ''}₹${Math.abs(amountDiff)} ${lang === 'te' ? 'అధికం' : 'more than last month'} (+${unitDiff} ${t.unitsSuffix})`
+              : `${lang === 'te' ? 'గత నెల కంటే ' : ''}₹${Math.abs(amountDiff)} ${lang === 'te' ? 'తక్కువ' : 'less than last month'}`
+            }
+          </div>
+        </div>
+
+        {/* Right: Gruha Jyothi 200-Unit Consumption Overview */}
+        <div className="dashboard-card">
+          <div className="card-top-header">
+            <div className="card-header-icon green-bg">
+              <Zap size={20} />
             </div>
             <div>
-              <h4 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#132a24' }}>
-                {t.benefit2Title}
-              </h4>
-              <p style={{ fontSize: '0.9rem', color: '#4b635c', marginTop: '3px' }}>
-                {t.benefit2Desc}
-              </p>
+              <h3 className="card-header-title">{t.gruhaTitle}</h3>
+              <p className="card-header-sub">{t.gruhaSub}</p>
             </div>
           </div>
 
-          {/* Benefit 3 */}
-          <div className="friendly-card" style={{ padding: '1.2rem', display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
-            <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#fef3c7', color: '#d97706', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <HelpCircle size={22} />
+          <div className="gruha-visual-box">
+            <div className="gruha-units-callout">
+              <span className="units-big">{currentUnits}</span>
+              <span className="units-denom">/ 200 {t.unitsSuffix}</span>
+            </div>
+
+            <div className="progress-track-wrap">
+              <div 
+                className={`progress-fill-bar ${currentUnits <= 200 ? 'within' : 'exceeded'}`}
+                style={{ width: `${Math.min(100, (currentUnits / 200) * 100)}%` }}
+              />
+            </div>
+
+            <div className="gruha-status-pill-row">
+              {currentUnits <= 200 ? (
+                <div className="status-badge-green">
+                  <CheckCircle2 size={16} />
+                  <span>{t.gruhaBelowThreshold}</span>
+                </div>
+              ) : (
+                <div className="status-badge-amber">
+                  <AlertCircle size={16} />
+                  <span>{t.gruhaAboveThreshold}</span>
+                </div>
+              )}
+            </div>
+
+            <p className="gruha-official-disclaimer">
+              <ShieldCheck size={16} className="inline-icon" />
+              <span>{t.gruhaDisclaimer}</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* ============================================================ */}
+      {/* ROW 3: Save on Electricity Bill Promo & Smart Energy Tips    */}
+      {/* ============================================================ */}
+      <div className="dashboard-grid-row-3">
+        {/* Left: Prominent Promo Card */}
+        <div className="energy-promo-card">
+          <div className="promo-badge-tag">
+            <Zap size={16} />
+            <span>{lang === 'te' ? 'కరెంట్ పొదుపు సలహాలు' : 'Energy Saver'}</span>
+          </div>
+
+          <h3 className="promo-title">
+            {t.homeSavePromoTitle}
+          </h3>
+
+          <p className="promo-desc">
+            {t.homeSavePromoDesc}
+          </p>
+
+          <div className="promo-cta-row">
+            <button
+              onClick={onNavigateToSettings}
+              className="promo-cta-btn"
+            >
+              <Settings size={18} />
+              <span>
+                {hasAppliances ? t.btnManageAppliances : t.btnSetUpAppliances}
+              </span>
+            </button>
+          </div>
+
+          {hasAppliances && (
+            <div className="saved-appliances-strip">
+              <span className="strip-label">
+                {lang === 'te' ? 'మీరు ఎంచుకున్నవి:' : 'Selected:'}
+              </span>
+              <div className="strip-icons">
+                {savedAppliances.map(appKey => (
+                  <span key={appKey} className="mini-app-badge" title={t.appliances?.[appKey]?.name}>
+                    {t.appliances?.[appKey]?.icon || '⚡'}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Right: Smart Energy-Saving Tips Card */}
+        <div className="dashboard-card">
+          <div className="card-top-header">
+            <div className="card-header-icon purple-bg">
+              <Sparkles size={20} />
             </div>
             <div>
-              <h4 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#132a24' }}>
-                {t.benefit3Title}
-              </h4>
-              <p style={{ fontSize: '0.9rem', color: '#4b635c', marginTop: '3px' }}>
-                {t.benefit3Desc}
-              </p>
+              <h3 className="card-header-title">{t.smartEnergyTipsTitle}</h3>
+              <p className="card-header-sub">{t.smartEnergyTipsDesc}</p>
             </div>
           </div>
+
+          {hasAppliances ? (
+            <div className="tips-card-content">
+              {/* Hints for user's selected appliances */}
+              <div className="tips-accordion-list">
+                {savedAppliances.map(appKey => {
+                  const appInfo = t.appliances?.[appKey];
+                  const hints = t.applianceHints?.[appKey] || [];
+                  if (!appInfo || hints.length === 0) return null;
+
+                  return (
+                    <div key={appKey} className="appliance-tip-row">
+                      <div className="tip-app-icon">{appInfo.icon}</div>
+                      <div className="tip-app-content">
+                        <strong className="tip-app-title">{appInfo.name}</strong>
+                        <p className="tip-app-text">{hints[0]}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* General household balancing advice if multiple appliances selected */}
+              {savedAppliances.length > 1 && (
+                <div className="general-balancing-callout">
+                  <div className="callout-head">
+                    <Zap size={16} color="#059669" />
+                    <strong>{lang === 'te' ? 'గృహ విద్యుత్ సమతుల్యత' : 'Household Balancing'}</strong>
+                  </div>
+                  <p className="callout-text">{t.generalBalancingTip}</p>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="empty-appliances-box">
+              <div className="empty-bubble">💡</div>
+              <p className="empty-text">{t.noAppliancesHomeHint}</p>
+              <button
+                onClick={onNavigateToSettings}
+                className="empty-cta-btn"
+              >
+                <span>{t.btnSetUpAppliances}</span>
+                <ChevronRight size={18} />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ============================================================ */}
+      {/* ROW 4: Three Simple Household Benefits (Desktop 3-Column)    */}
+      {/* ============================================================ */}
+      <div className="dashboard-grid-row-4">
+        <div className="benefit-col-card">
+          <div className="benefit-icon-badge green-badge">
+            <BookOpen size={24} />
+          </div>
+          <h4 className="benefit-title">{t.benefit1Title}</h4>
+          <p className="benefit-desc">{t.benefit1Desc}</p>
+        </div>
+
+        <div className="benefit-col-card">
+          <div className="benefit-icon-badge blue-badge">
+            <TrendingUp size={24} />
+          </div>
+          <h4 className="benefit-title">{t.benefit2Title}</h4>
+          <p className="benefit-desc">{t.benefit2Desc}</p>
+        </div>
+
+        <div className="benefit-col-card">
+          <div className="benefit-icon-badge amber-badge">
+            <HelpCircle size={24} />
+          </div>
+          <h4 className="benefit-title">{t.benefit3Title}</h4>
+          <p className="benefit-desc">{t.benefit3Desc}</p>
         </div>
       </div>
 
@@ -151,49 +396,37 @@ export function HomeScreen({ lang, t, onUploadFile, onSelectSample, sampleList }
       {showSampleModal && (
         <div className="simple-modal-backdrop" onClick={() => setShowSampleModal(false)}>
           <div className="simple-modal-content" onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-              <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0f766e' }}>
-                {t.sampleModalTitle}
-              </h3>
+            <div className="sample-modal-head">
+              <h3 className="sample-modal-title">{t.sampleModalTitle}</h3>
               <button
                 onClick={() => setShowSampleModal(false)}
-                style={{ background: 'none', border: 'none', fontSize: '1.2rem', cursor: 'pointer', color: '#64748b' }}
-                aria-label={t.sampleModalClose}
+                className="close-modal-btn"
+                aria-label="Close"
               >
                 ✕
               </button>
             </div>
+            <p className="sample-modal-sub">{t.sampleModalSub}</p>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-              {sampleList.map((s) => {
-                const sampleTr = t.samples?.[s.id] || {};
-                const displayTitle = sampleTr.title || s.title;
-                const displayDesc = sampleTr.desc || `${s.discom} • ${s.units} ${t.unitsSuffix}`;
-
+            <div className="sample-bills-list">
+              {sampleList.map((sample) => {
+                const sampleName = t.sampleNames?.[sample.id]?.title || sample.name || sample.id;
+                const sampleDesc = t.sampleNames?.[sample.id]?.desc || '';
                 return (
-                  <div
-                    key={s.id}
+                  <button
+                    key={sample.id}
                     onClick={() => {
-                      onSelectSample(s.id);
+                      onSelectSample(sample.id);
                       setShowSampleModal(false);
                     }}
-                    style={{
-                      padding: '1rem', borderRadius: '12px', border: '1.5px solid #d6e2de',
-                      cursor: 'pointer', background: '#ffffff', transition: 'all 0.15s ease'
-                    }}
-                    onMouseEnter={(e) => e.currentTarget.style.borderColor = '#0f766e'}
-                    onMouseLeave={(e) => e.currentTarget.style.borderColor = '#d6e2de'}
+                    className="sample-item-btn"
                   >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <strong style={{ fontSize: '0.95rem', color: '#132a24' }}>{displayTitle}</strong>
-                      <span style={{ fontWeight: 800, fontSize: '1rem', color: s.total === 0 ? '#059669' : '#0f766e' }}>
-                        {s.total === 0 ? `₹0 (${t.sampleZeroBillTag})` : `₹${s.total}`}
-                      </span>
+                    <div className="sample-item-main">
+                      <strong className="sample-item-name">{sampleName}</strong>
+                      {sampleDesc && <p className="sample-item-desc">{sampleDesc}</p>}
                     </div>
-                    <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '4px' }}>
-                      {displayDesc} {s.is_gruha_jyothi ? `• ${t.sampleGruhaBenefit}` : ''}
-                    </div>
-                  </div>
+                    <span className="sample-arrow">→</span>
+                  </button>
                 );
               })}
             </div>

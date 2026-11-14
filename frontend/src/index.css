@@ -48,9 +48,9 @@ body {
 }
 
 .header-inner {
-  max-width: 760px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 0.9rem 1.25rem;
+  padding: 0.9rem 1.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -165,11 +165,11 @@ body {
 }
 
 .nav-container {
-  max-width: 760px;
+  max-width: 1240px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  padding: 0 0.5rem;
+  padding: 0 1rem;
 }
 
 .nav-item {
@@ -206,9 +206,9 @@ body {
 
 /* Main Container */
 .content-container {
-  max-width: 760px;
-  margin: 1.25rem auto 5rem;
-  padding: 0 1rem;
+  max-width: 1240px;
+  margin: 1.5rem auto 5rem;
+  padding: 0 1.25rem;
 }
 
 /* Friendly Clean Cards */
@@ -690,3 +690,1151 @@ body {
   border-top: 1px solid var(--border-light);
   background: #ffffff;
 }
+
+/* ============================================================
+   DESKTOP RESPONSIVE DASHBOARD & APPLIANCE STYLES
+   ============================================================ */
+
+.home-dashboard-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  width: 100%;
+}
+
+/* Row 1: Welcome & Actions (1.3fr) + Current Bill Snapshot (1fr) */
+.dashboard-grid-row-1 {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.home-hero-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%);
+  border: 1.5px solid #ccfbf1;
+  border-radius: var(--radius-lg);
+  padding: 1.85rem;
+  box-shadow: var(--shadow-warm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.hero-badge-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.hero-icon-bubble {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: #ccfbf1;
+  color: var(--primary-teal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hero-title {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #132a24;
+  line-height: 1.3;
+  margin-bottom: 0.4rem;
+}
+
+.hero-subtitle {
+  font-size: 0.98rem;
+  color: #4b635c;
+  line-height: 1.5;
+}
+
+.hero-actions-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.action-btn-camera {
+  background: var(--primary-teal);
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+}
+
+.action-btn-camera:hover {
+  background: #0d9488;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(15, 118, 110, 0.35);
+}
+
+.action-btn-upload {
+  background: #ffffff;
+  color: var(--primary-teal);
+  border: 2px solid var(--primary-teal);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  font-size: 1.02rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  transition: all 0.2s ease;
+}
+
+.action-btn-upload:hover {
+  background: #f0fdfa;
+  transform: translateY(-2px);
+}
+
+.hero-footer-hints {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  color: #64748b;
+  margin-top: 0.5rem;
+}
+
+.format-dot {
+  color: #cbd5e1;
+}
+
+.sample-bill-link {
+  background: none;
+  border: none;
+  color: var(--primary-teal);
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+}
+
+.sample-bill-link:hover {
+  color: #115e59;
+}
+
+/* Current Bill Snapshot Card */
+.current-bill-snapshot-card {
+  background: linear-gradient(135deg, #042f2e 0%, #0f766e 100%);
+  color: #ffffff;
+  border-radius: var(--radius-lg);
+  padding: 1.85rem;
+  box-shadow: 0 10px 25px -5px rgba(15, 118, 110, 0.3);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.snapshot-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.snapshot-label {
+  font-size: 1rem;
+  color: #99f6e4;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.snapshot-tag {
+  background: rgba(255, 255, 255, 0.18);
+  padding: 0.3rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.snapshot-amount-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin: 1rem 0 1.25rem;
+}
+
+.snapshot-currency {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: #5eead4;
+}
+
+.snapshot-amount {
+  font-size: 3.2rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.snapshot-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  margin-bottom: 1.25rem;
+}
+
+.snapshot-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.meta-label {
+  font-size: 0.78rem;
+  color: #ccfbf1;
+}
+
+.meta-value {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.snapshot-details-btn {
+  background: #ffffff;
+  color: #0f766e;
+  border: none;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.snapshot-details-btn:hover {
+  background: #ccfbf1;
+}
+
+/* Row 2: Bill Comparison + Gruha Jyothi Status */
+.dashboard-grid-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.dashboard-card {
+  background: #ffffff;
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 1.65rem;
+  box-shadow: var(--shadow-warm);
+  display: flex;
+  flex-direction: column;
+}
+
+.card-top-header {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.card-header-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.card-header-icon.blue-bg {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.card-header-icon.green-bg {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.card-header-icon.purple-bg {
+  background: #f5f3ff;
+  color: #7c3aed;
+}
+
+.card-header-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #132a24;
+}
+
+.card-header-sub {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin-top: 0.2rem;
+}
+
+/* Contextual alert box */
+.contextual-alert-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 12px;
+  margin-bottom: 1.25rem;
+}
+
+.contextual-alert-box.alert-amber {
+  background: #fffbeb;
+  border: 1.5px solid #fde68a;
+  color: #92400e;
+}
+
+.contextual-alert-box.alert-green {
+  background: #f0fdf4;
+  border: 1.5px solid #bbf7d0;
+  color: #166534;
+}
+
+.alert-text {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+/* Comparison Bars */
+.comparison-bars-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin: 1rem 0;
+  padding: 1rem 0.5rem;
+  background: #f8faf9;
+  border-radius: 12px;
+}
+
+.comparison-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.bar-val-label {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #475569;
+}
+
+.bar-val-label.current-text {
+  color: #0f766e;
+}
+
+.bar-track {
+  width: 54px;
+  height: 120px;
+  background: #e2e8f0;
+  border-radius: 8px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.bar-fill {
+  width: 100%;
+  border-radius: 8px 8px 0 0;
+  transition: height 0.4s ease;
+}
+
+.prev-fill {
+  background: #94a3b8;
+}
+
+.curr-fill {
+  background: #0f766e;
+}
+
+.bar-month-label {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin-top: 0.2rem;
+}
+
+.bar-units-label {
+  font-size: 0.82rem;
+  color: #0f766e;
+  font-weight: 700;
+}
+
+.comparison-summary-badge {
+  text-align: center;
+  background: #f1f5f9;
+  padding: 0.65rem 1rem;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #334155;
+  margin-top: auto;
+}
+
+/* Gruha Visual Gauge */
+.gruha-visual-box {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: 100%;
+  justify-content: space-between;
+}
+
+.gruha-units-callout {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.units-big {
+  font-size: 2.8rem;
+  font-weight: 900;
+  color: #0f766e;
+  line-height: 1;
+}
+
+.units-denom {
+  font-size: 1.2rem;
+  color: #64748b;
+  font-weight: 700;
+}
+
+.progress-track-wrap {
+  width: 100%;
+  height: 16px;
+  background: #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.progress-fill-bar {
+  height: 100%;
+  border-radius: 8px;
+  transition: width 0.4s ease;
+}
+
+.progress-fill-bar.within {
+  background: linear-gradient(90deg, #10b981, #059669);
+}
+
+.progress-fill-bar.exceeded {
+  background: linear-gradient(90deg, #f59e0b, #dc2626);
+}
+
+.gruha-status-pill-row {
+  display: flex;
+  align-items: center;
+}
+
+.status-badge-green {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+  padding: 0.45rem 0.9rem;
+  border-radius: 20px;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.status-badge-amber {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  padding: 0.45rem 0.9rem;
+  border-radius: 20px;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.gruha-official-disclaimer {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  color: #64748b;
+  line-height: 1.5;
+  background: #f8fafc;
+  padding: 0.75rem 0.9rem;
+  border-radius: 8px;
+}
+
+.inline-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #0f766e;
+}
+
+/* Row 3: Promo & Smart Energy Tips */
+.dashboard-grid-row-3 {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.energy-promo-card {
+  background: linear-gradient(135deg, #0d9488 0%, #115e59 100%);
+  color: #ffffff;
+  border-radius: var(--radius-lg);
+  padding: 1.85rem;
+  box-shadow: var(--shadow-warm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.promo-badge-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 0.35rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  align-self: flex-start;
+  margin-bottom: 1rem;
+}
+
+.promo-title {
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1.35;
+  margin-bottom: 0.75rem;
+}
+
+.promo-desc {
+  font-size: 0.96rem;
+  color: #ccfbf1;
+  line-height: 1.55;
+  margin-bottom: 1.5rem;
+}
+
+.promo-cta-btn {
+  background: #ffffff;
+  color: #0f766e;
+  border: none;
+  border-radius: 12px;
+  padding: 0.95rem 1.6rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.promo-cta-btn:hover {
+  background: #f0fdfa;
+  transform: translateY(-2px);
+}
+
+.saved-appliances-strip {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.strip-label {
+  font-size: 0.85rem;
+  color: #ccfbf1;
+}
+
+.strip-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.mini-app-badge {
+  font-size: 1.15rem;
+  background: rgba(255, 255, 255, 0.18);
+  padding: 0.2rem 0.45rem;
+  border-radius: 6px;
+}
+
+/* Tips Accordion & Content */
+.tips-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.tips-accordion-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: 290px;
+  overflow-y: auto;
+  padding-right: 0.4rem;
+}
+
+.appliance-tip-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0.85rem;
+  transition: background 0.2s;
+}
+
+.appliance-tip-row:hover {
+  background: #f1f5f9;
+}
+
+.tip-app-icon {
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+
+.tip-app-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.tip-app-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0f766e;
+}
+
+.tip-app-text {
+  font-size: 0.88rem;
+  color: #334155;
+  line-height: 1.45;
+}
+
+.general-balancing-callout {
+  background: #ecfdf5;
+  border: 1.5px solid #a7f3d0;
+  border-radius: 10px;
+  padding: 0.85rem;
+}
+
+.callout-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #065f46;
+  font-size: 0.88rem;
+  margin-bottom: 0.35rem;
+}
+
+.callout-text {
+  font-size: 0.85rem;
+  color: #047857;
+  line-height: 1.45;
+}
+
+.empty-appliances-box {
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.empty-bubble {
+  font-size: 2.2rem;
+}
+
+.empty-text {
+  font-size: 0.95rem;
+  color: #64748b;
+  line-height: 1.5;
+  max-width: 380px;
+}
+
+.empty-cta-btn {
+  background: var(--primary-teal);
+  color: #ffffff;
+  border: none;
+  padding: 0.65rem 1.25rem;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+}
+
+/* Row 4: 3 Simple Household Benefits (3 Column on Desktop) */
+.dashboard-grid-row-4 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.benefit-col-card {
+  background: #ffffff;
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-warm);
+}
+
+.benefit-icon-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.benefit-icon-badge.green-badge {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.benefit-icon-badge.blue-badge {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.benefit-icon-badge.amber-badge {
+  background: #fffbeb;
+  color: #d97706;
+}
+
+.benefit-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #132a24;
+  margin-bottom: 0.4rem;
+}
+
+.benefit-desc {
+  font-size: 0.88rem;
+  color: #4b635c;
+  line-height: 1.5;
+}
+
+/* Sample Bills Modal Styling */
+.sample-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.sample-modal-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #0f766e;
+}
+
+.close-modal-btn {
+  background: none;
+  border: none;
+  font-size: 1.25rem;
+  cursor: pointer;
+  color: #64748b;
+}
+
+.sample-modal-sub {
+  font-size: 0.88rem;
+  color: #64748b;
+  margin-bottom: 1.25rem;
+}
+
+.sample-bills-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sample-item-btn {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0.95rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s;
+}
+
+.sample-item-btn:hover {
+  background: #f0fdfa;
+  border-color: #0f766e;
+}
+
+.sample-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.sample-item-name {
+  font-size: 0.95rem;
+  color: #0f766e;
+}
+
+.sample-item-desc {
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.sample-arrow {
+  color: #0f766e;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+/* ============================================================
+   SETTINGS SCREEN & APPLIANCE SELECTOR STYLING
+   ============================================================ */
+
+.settings-screen-container {
+  width: 100%;
+  animation: fadeIn 0.2s ease-in-out;
+}
+
+.settings-page-header {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+}
+
+.back-to-home-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 20px;
+  padding: 0.5rem 1rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #0f766e;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.back-to-home-btn:hover {
+  background: #f0fdfa;
+  border-color: #0f766e;
+}
+
+.settings-page-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #132a24;
+}
+
+.saved-notice-banner {
+  background: #ecfdf5;
+  border: 1.5px solid #a7f3d0;
+  color: #065f46;
+  padding: 0.9rem 1.25rem;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  animation: slideDown 0.3s ease-out;
+}
+
+.appliance-settings-card {
+  background: #ffffff;
+  border: 1.5px solid #d6e2de;
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  box-shadow: var(--shadow-warm);
+  margin-bottom: 2rem;
+}
+
+.appliance-section-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.icon-badge-teal {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #ccfbf1;
+  color: #0f766e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.section-title-prominent {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #132a24;
+  margin-bottom: 0.35rem;
+}
+
+.section-desc-friendly {
+  font-size: 0.95rem;
+  color: #4b635c;
+  line-height: 1.5;
+}
+
+.appliance-selection-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: #f8fafc;
+  border-radius: 10px;
+  margin-bottom: 1.5rem;
+}
+
+.selected-count-badge {
+  background: #0f766e;
+  color: #ffffff;
+  padding: 0.35rem 0.85rem;
+  border-radius: 16px;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.optional-note-text {
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.appliances-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0 2rem;
+}
+
+.appliance-card {
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.15rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 110px;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.appliance-card:hover {
+  border-color: #cbd5e1;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.appliance-card.selected {
+  border-color: #0f766e;
+  background: #f0fdfa;
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.12);
+}
+
+.appliance-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.appliance-icon {
+  font-size: 1.85rem;
+}
+
+.appliance-checkbox {
+  width: 20px;
+  height: 20px;
+  accent-color: #0f766e;
+  cursor: pointer;
+}
+
+.appliance-card-name {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.35;
+}
+
+.appliance-card.selected .appliance-card-name {
+  color: #0f766e;
+}
+
+.save-preferences-row {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 1rem;
+  border-top: 1.5px solid #f1f5f9;
+}
+
+.save-preferences-btn {
+  background: var(--primary-teal);
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  padding: 0.95rem 2.25rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+}
+
+.save-preferences-btn:hover {
+  background: #0d9488;
+  transform: translateY(-2px);
+}
+
+.settings-secondary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.5rem;
+}
+
+.settings-subcard {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-warm);
+}
+
+.subcard-header {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #132a24;
+  margin-bottom: 0.5rem;
+}
+
+.subcard-text {
+  font-size: 0.88rem;
+  color: #4b635c;
+  line-height: 1.5;
+}
+
+.delete-data-btn {
+  background: #fef2f2;
+  border: 1.5px solid #fecaca;
+  color: #b91c1c;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.admin-access-btn {
+  background: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+  color: #475569;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+/* ============================================================
+   RESPONSIVE BREAKPOINTS (Desktop, Tablet, Mobile)
+   ============================================================ */
+
+@media (max-width: 1024px) {
+  .dashboard-grid-row-1 {
+    grid-template-columns: 1fr;
+  }
+  .dashboard-grid-row-2 {
+    grid-template-columns: 1fr;
+  }
+  .dashboard-grid-row-3 {
+    grid-template-columns: 1fr;
+  }
+  .dashboard-grid-row-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-grid-row-4 {
+    grid-template-columns: 1fr;
+  }
+  .hero-actions-container {
+    grid-template-columns: 1fr;
+  }
+  .appliances-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .snapshot-meta-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .appliances-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

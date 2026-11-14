@@ -193,10 +193,14 @@ export function BillComparisonCard({
                     {usageEffect > 0 ? `+ ₹${usageEffect.toFixed(0)}` : `- ₹${Math.abs(usageEffect).toFixed(0)}`}
                   </span>
                 </div>
-                <p style={{ fontSize: '0.82rem', color: '#475569', marginTop: '3px', lineHeight: 1.4 }}>
-                  {lang === 'te'
-                    ? `గత నెలలో ${earlierBill.units} యూనిట్లు వాడగా, ఈ నెలలో ${currentBill.units} యూనిట్లు (${currentBill.units > earlierBill.units ? '+' : ''}${currentBill.units - earlierBill.units} యూనిట్లు) వాడారు.`
-                    : `Consumed ${currentBill.units} units compared to ${earlierBill.units} units last month (${currentBill.units > earlierBill.units ? '+' : ''}${currentBill.units - earlierBill.units} units difference).`}
+                <p style={{ fontSize: '0.84rem', color: '#475569', marginTop: '4px', lineHeight: 1.5 }}>
+                  {usageEffect > 0 ? (
+                    t.neutralConsumptionIncreaseReason
+                  ) : (
+                    lang === 'te'
+                      ? `గత నెలలో ${earlierBill.units} యూనిట్లు వాడగా, ఈ నెలలో ${currentBill.units} యూనిట్లు (${currentBill.units - earlierBill.units} యూనిట్లు) మాత్రమే వాడారు.`
+                      : `Consumed ${currentBill.units} units compared to ${earlierBill.units} units last month (${currentBill.units - earlierBill.units} units difference).`
+                  )}
                 </p>
               </div>
             </div>

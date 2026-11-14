@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { CalendarDays, AlertCircle, HelpCircle, Sparkles, TrendingUp, Zap, Sliders } from 'lucide-react';
+import { CalendarDays, AlertCircle, HelpCircle, Sparkles, TrendingUp, Zap } from 'lucide-react';
 import { GruhaJyothiCard } from './GruhaJyothiCard';
+import { EnergyAdvisorCard } from './EnergyAdvisorCard';
 
 export function NextMonthScreen({ lang, t, historyLength = 3 }) {
   const [forecastData, setForecastData] = useState(null);
@@ -218,56 +219,13 @@ export function NextMonthScreen({ lang, t, historyLength = 3 }) {
               />
             </div>
 
-            {/* Simple Household What-If Savings Slider */}
-            <div style={{ background: '#f8faf9', border: '1.5px solid #d6e2de', borderRadius: '12px', padding: '1.25rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <strong style={{ fontSize: '1rem', color: '#132a24' }}>
-                  {t.whatIfTitle}
-                </strong>
-                <span style={{ fontSize: '1.05rem', fontWeight: 800, color: sliderPct < 0 ? '#059669' : (sliderPct > 0 ? '#dc2626' : '#64748b') }}>
-                  {sliderPct > 0 ? '+' : ''}{sliderPct}% {t.usageLabel}
-                </span>
-              </div>
-
-              <input
-                type="range"
-                min="-40"
-                max="40"
-                step="5"
-                value={sliderPct}
-                onChange={(e) => setSliderPct(parseInt(e.target.value))}
-                className="clean-slider"
+            {/* Personalised Household Energy Advisor & Scenario System */}
+            <div>
+              <EnergyAdvisorCard
+                lang={lang}
+                t={t}
+                currentUnits={estimatedUnits}
               />
-
-              <p style={{ fontSize: '0.78rem', color: '#64748b', marginBottom: '1rem' }}>
-                {t.sliderHint}
-              </p>
-
-              {scenarioData && (
-                <div style={{ background: '#ffffff', border: '1.5px solid #99f6e4', borderRadius: '10px', padding: '1rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div>
-                      <div style={{ fontSize: '0.8rem', color: '#64748b' }}>
-                        {t.projectedBillLabel}
-                      </div>
-                      <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#0f766e' }}>
-                        ₹{scenarioData.simulated_bill.toFixed(0)}
-                      </div>
-                    </div>
-
-                    <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontSize: '0.8rem', color: '#64748b' }}>
-                        {t.saveAmountLabel}
-                      </div>
-                      <div style={{ fontSize: '1.25rem', fontWeight: 800, color: scenarioData.is_saving ? '#059669' : '#dc2626' }}>
-                        {scenarioData.is_saving 
-                          ? `₹${scenarioData.estimated_savings_or_cost.toFixed(0)} ${t.savedText}` 
-                          : `₹${scenarioData.estimated_savings_or_cost.toFixed(0)} ${t.extraText}`}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
             </div>
 
           </div>

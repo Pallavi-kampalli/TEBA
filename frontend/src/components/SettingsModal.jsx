@@ -1,11 +1,7 @@
-import React, { useState } from 'react';
-import { Globe, Home, Shield, Trash2, ChevronRight, CheckCircle2 } from 'lucide-react';
+import React from 'react';
+import { Globe, Home, Shield, Trash2, Lock } from 'lucide-react';
 
-export function SettingsModal({ lang, t, isOpen, onClose, onSelectLang }) {
-  const [showAudit, setShowAudit] = useState(false);
-  const [runningTests, setRunningTests] = useState(false);
-  const [testReport, setTestReport] = useState(null);
-
+export function SettingsModal({ lang, t, isOpen, onClose, onSelectLang, onOpenAdmin }) {
   if (!isOpen) return null;
 
   const handlePurge = async () => {
@@ -22,19 +18,6 @@ export function SettingsModal({ lang, t, isOpen, onClose, onSelectLang }) {
       } catch (err) {
         console.error('Purge error:', err);
       }
-    }
-  };
-
-  const handleRunAuditTests = async () => {
-    setRunningTests(true);
-    try {
-      const res = await fetch('/api/acceptance-tests');
-      const data = await res.json();
-      setTestReport(data);
-    } catch (err) {
-      console.error('Test run error:', err);
-    } finally {
-      setRunningTests(false);
     }
   };
 
@@ -116,52 +99,21 @@ export function SettingsModal({ lang, t, isOpen, onClose, onSelectLang }) {
           </button>
         </div>
 
-        {/* 4. Evaluator / Audit Section (Discreetly nested for testers/evaluators) */}
-        <div style={{ borderTop: '1px solid #e6edea', paddingTop: '1rem' }}>
+        {/* 4. Protected Administrator & Developer Portal Link */}
+        <div style={{ borderTop: '1px solid #e6edea', paddingTop: '0.85rem', textAlign: 'center' }}>
           <button
             onClick={() => {
-              setShowAudit(!showAudit);
-              if (!testReport && !runningTests) handleRunAuditTests();
+              onClose();
+              if (onOpenAdmin) onOpenAdmin();
             }}
             style={{
-              width: '100%', background: 'none', border: 'none', display: 'flex',
-              alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer',
-              color: '#64748b', fontSize: '0.82rem', fontWeight: 600, padding: '4px 0'
+              background: 'none', border: 'none', color: '#94a3b8', fontSize: '0.78rem',
+              fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px'
             }}
           >
-            <span>{t.systemAuditTitle}</span>
-            <ChevronRight size={16} />
+            <Lock size={12} />
+            <span>{lang === 'te' ? 'సిస్టమ్ అడ్మినిస్ట్రేటర్ లాగిన్ (Staff)' : 'System Administrator Login (Staff)'}</span>
           </button>
-
-          {showAudit && (
-            <div style={{ marginTop: '0.75rem', background: '#f8fafc', padding: '0.85rem', borderRadius: '8px', border: '1px solid #cbd5e1' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#15803d' }}>
-                  {testReport ? `${testReport.passed_tests} / ${testReport.total_tests} ${t.testsPassedLabel} (${testReport.pass_rate_percent}%)` : t.runningAuditBtn}
-                </span>
-                <button
-                  onClick={handleRunAuditTests}
-                  disabled={runningTests}
-                  style={{ background: '#0f766e', color: '#ffffff', border: 'none', borderRadius: '4px', padding: '3px 8px', fontSize: '0.75rem', cursor: 'pointer' }}
-                >
-                  {runningTests ? t.runningAuditBtn : t.runAuditBtn}
-                </button>
-              </div>
-
-              {testReport && (
-                <div style={{ maxHeight: '180px', overflowY: 'auto', fontSize: '0.75rem', color: '#475569' }}>
-                  {testReport.results.map((r) => (
-                    <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 0', borderBottom: '1px solid #f1f5f9' }}>
-                      <span><strong>{r.id}:</strong> {r.name}</span>
-                      <span style={{ color: r.passed ? '#15803d' : '#b91c1c', fontWeight: 700 }}>
-                        {r.passed ? '✓ PASS' : '✗ FAIL'}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
         </div>
 
       </div>

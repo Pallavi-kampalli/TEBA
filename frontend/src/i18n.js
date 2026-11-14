@@ -230,6 +230,137 @@ export const I18N = {
     savedText: "ఆదా",
     extraText: "అదనం",
 
+    // Neutral Bill Increase Explanation (BR-NoApplianceBlame)
+    neutralConsumptionIncreaseReason: "మీ విద్యుత్ వినియోగం గత నెల కంటే పెరిగింది. ఒకవేళ మీరు AC లేదా వాటర్ హీటర్ (గీజర్) వంటి పరికరాలను సాధారణం కంటే ఎక్కువగా వాడి ఉంటే, అది ఒక సంభవనీయ కారణం కావచ్చు.",
+
+    // Personalised Household Energy Advisor
+    advisorTitle: "వ్యక్తిగత గృహ ఇంధన పొదుపు సూచీ",
+    advisorSubtitle: "మీ ఇంట్లో ఉన్న పరికరాలను ఎంచుకుని సరైన విద్యుత్ పొదుపు సూచనలు పొందండి",
+    selectAppliancesTitle: "మీ ఇంట్లో ఉన్న ప్రధాన విద్యుత్ పరికరాలను ఎంచుకోండి:",
+    applianceOptionalHint: "గమనిక: ఈ సమాచారం కేవలం మీకు తగిన సూచనలు ఇవ్వడం కోసం మాత్రమే. ఎలాంటి ఖచ్చితమైన వాటేజీ లేదా సాంకేతిక వివరాలు నమోదు చేయాల్సిన అవసరం లేదు.",
+    
+    // Appliance Names
+    applianceAc: "ఎయిర్ కండీషనర్ (AC)",
+    applianceFridge: "రిఫ్రిజిరేటర్ (ఫ్రిజ్)",
+    applianceGeyser: "గీజర్ / వాటర్ హీటర్",
+    appliancePump: "వాటర్ పంప్ / మోటార్",
+    applianceWashingMachine: "వాషింగ్ మెషిన్",
+    applianceInverter: "ఇన్వర్టర్ / బ్యాటరీ బ్యాకప్",
+    applianceContinuous: "నిరంతరం నడిచే పరికరాలు (TV, రూటర్)",
+
+    // Usage Option Pills
+    usageLow: "తక్కువ వాడకం",
+    usageMedium: "మధ్యస్థ వాడకం",
+    usageHigh: "ఎక్కువ వాడకం",
+
+    // Personalized Tips
+    tipAcTitle: "ఎయిర్ కండీషనర్ (AC)",
+    tipAcText: "అనవసరమైన సమయాల్లో AC ని ఆపండి. ఉష్ణోగ్రతను 24°C నుండి 26°C వద్ద ఉంచడం ద్వారా సౌకర్యంగా ఉండటంతో పాటు విద్యుత్ సమతుల్యత సాధించవచ్చు.",
+    tipGeyserTitle: "గీజర్ / వాటర్ హీటర్",
+    tipGeyserText: "నీటిని వేడిచేసిన వెంటనే గీజర్‌ను ఆపివేయండి. గీజర్‌ను ఎక్కువ సమయం ఆన్‌లో వదిలివేయకండి.",
+    tipFridgeTitle: "రిఫ్రిజిరేటర్ (ఫ్రిజ్)",
+    tipFridgeText: "ఫ్రిజ్ తలుపును పదే పదే తెరవడం నివారించండి. ఫ్రిజ్ వెనుక భాగంలో గాలి ప్రసరణకు తగినంత ఖాళీ స్థలం ఉంచండి.",
+    tipPumpTitle: "వాటర్ పంప్ / మోటార్",
+    tipPumpText: "ఓవర్‌హెడ్ ట్యాంక్ నిండిన వెంటనే మోటార్‌ను ఆపివేయండి. అవసరం లేనప్పుడు పంప్ నడపకుండా చూడండి.",
+    tipInverterTitle: "ఇన్వర్టర్ / బ్యాకప్",
+    tipInverterText: "పవర్ కట్ సమయంలో అవసరమైన ఫ్యాన్లు, లైట్లకు మాత్రమే బ్యాకప్ ఉపయోగించి బ్యాటరీ లోడ్‌ను ఆలోచనాత్మకంగా నిర్వహించండి.",
+    tipWashingMachineTitle: "వాషింగ్ మెషిన్",
+    tipWashingMachineText: "తక్కువ బట్టలను మాటిమాటికీ ఉతకడం కంటే, పూర్తి లోడ్ ఉన్నప్పుడు మాత్రమే వాషింగ్ మెషిన్ నడపండి.",
+    tipContinuousTitle: "నిరంతరం నడిచే పరికరాలు",
+    tipContinuousText: "టీవీలు, సెట్-టాప్ బాక్సులు, ఛార్జర్లను వాడనప్పుడు ప్లగ్ స్విచ్ ఆఫ్ చేయడం ద్వారా స్టాండ్‌బై విద్యుత్ వృధాను అరికట్టవచ్చు.",
+
+    // Multi-appliance Energy Balancing
+    energyBalancingTitle: "గృహ విద్యుత్ సమతుల్యతా సలహా",
+    energyBalancingText: "అధిక విద్యుత్ తీసుకునే పరికరాలను (ఉదాహరణకు వాటర్ పంప్ మరియు గీజర్) ఒకే సమయంలో కాకుండా వేర్వేరు సమయాల్లో నడపడం ద్వారా ఇంటి వైరింగ్ భద్రత మరియు స్థిరమైన లోడ్ నిర్వహణ సాధ్యమవుతుంది.",
+
+    // Energy Saving Scenario
+    savingScenarioTitle: "హైపోథెటికల్ విద్యుత్ ఆదా అంచనా",
+    savingScenarioSubtitle: "మీ ఇంటి మొత్తం కరెంట్ వాడకం కొద్దిగా తగ్గితే బిల్లు సుమారు ఎంత మారవచ్చో చూడండి:",
+    currentActualUnitsLabel: "ప్రస్తుత వాడకం:",
+    hypotheticalUnitsLabel: "అంచనా తగ్గిన వాడకం:",
+    unitsSavedLabel: "ఆదా కాగల యూనిట్లు:",
+    recalculatedBillLabel: "తిరిగి లెక్కించిన అంచనా బిల్లు:",
+    potentialRupeeSavingsLabel: "సుమారు ఆదా కాగల మొత్తం:",
+    hypotheticalDisclaimer: "ముఖ్య గమనిక: ఇది ముందస్తు ప్రణాళిక కోసం టారిఫ్ ఆధారంగా లెక్కించిన హైపోథెటికల్ అంచనా మాత్రమే. వాస్తవ బిల్లు మరియు మీటర్ రీడింగులపై ఆధారపడి ఉంటుంది. ఎలాంటి నిర్దిష్ట ఆదా హామీ ఇవ్వబడదు.",
+
+    // Home Page - Save on Your Electricity Bill Promo
+    homeSavePromoTitle: "మీ కరెంట్ బిల్లును ఆదా చేసుకోవడంలో మేము సహాయం చేస్తాం!",
+    homeSavePromoDesc: "మీ ఇంట్లో ఏయే విద్యుత్ పరికరాలు ఉన్నాయో ఎంచుకోండి. మీ విద్యుత్ వాడకాన్ని సమర్థవంతంగా నిర్వహించేందుకు సరళమైన, వ్యక్తిగత సలహాలను అందిస్తాం.",
+    btnSetUpAppliances: "నా పరికరాలను ఎంచుకోండి",
+    btnManageAppliances: "పరికరాల జాబితాను మార్చండి",
+
+    // Home Page - Smart Energy-Saving Tips
+    smartEnergyTipsTitle: "స్మార్ట్ విద్యుత్ పొదుపు చిట్కాలు",
+    smartEnergyTipsDesc: "రోజూ చేసే చిన్న చిన్న మార్పుల ద్వారా మీ విద్యుత్ వాడకాన్ని సులభంగా నిర్వహించుకోవచ్చు.",
+    noAppliancesHomeHint: "మీరు ఇంకా ఎలాంటి పరికరాలను ఎంచుకోలేదు. పైన ఉన్న 'నా పరికరాలను ఎంచుకోండి' పై క్లిక్ చేసి వ్యక్తిగత సూచనలు పొందండి.",
+
+    // Monthly Bill Comparison Contextual Alerts
+    consumptionIncreasedNotice: "మీ విద్యుత్ వినియోగం గత నెల కంటే పెరిగింది. ఒకవేళ మీరు AC లేదా గీజర్ వంటి పరికరాలను సాధారణం కంటే ఎక్కువగా వాడి ఉంటే, అది ఒక సంభవనీయ కారణం కావచ్చు.",
+    consumptionDecreasedNotice: "మీ విద్యుత్ వినియోగం గత నెల కంటే తగ్గింది. ఇలాగే విద్యుత్ పొదుపు పద్ధతులను కొనసాగించండి!",
+
+    // Settings - My Home Appliances Section
+    myHomeAppliancesTitle: "మా ఇంటి విద్యుత్ పరికరాలు",
+    myHomeAppliancesDesc: "మీ ఇంట్లో ఉన్న పరికరాలను ఇక్కడ ఎంచుకోండి. ఇది మీ ఇంటికి తగిన విద్యుత్ పొదుపు సలహాలను అందించేందుకు సహాయపడుతుంది. ఇది పూర్తిగా మీ ఐచ్ఛికం.",
+    savePreferencesBtn: "ఎంపికలను సేవ్ చేయండి",
+    preferencesSavedNotice: "మీ పరికరాల వివరాలు సేవ్ అయ్యాయి! హోమ్ పేజీకి తీసుకువెళ్తున్నాం...",
+    selectedCountText: "పరికరాలు ఎంపికయ్యాయి",
+
+    // 11 Household Appliances
+    appliances: {
+      ac: { name: "ఎయిర్ కండీషనర్ (AC)", icon: "❄️" },
+      fridge: { name: "రిఫ్రిజిరేటర్ (ఫ్రిజ్)", icon: "🧊" },
+      geyser: { name: "గీజర్ / వాటర్ హీటర్", icon: "♨️" },
+      pump: { name: "వాటర్ పంప్ / మోటార్", icon: "💧" },
+      washing_machine: { name: "వాషింగ్ మెషిన్", icon: "🧺" },
+      tv: { name: "టెలివిజన్ (TV)", icon: "📺" },
+      inverter: { name: "ఇన్వర్టర్ / బ్యాటరీ", icon: "🔋" },
+      iron: { name: "ఐరన్ బాక్స్ (ఇస్త్రీ పెట్టె)", icon: "👔" },
+      microwave: { name: "మైక్రోవేవ్ ఒవెన్", icon: "🍲" },
+      dishwasher: { name: "డిష్‌వాషర్", icon: "🍽️" },
+      continuous: { name: "నిరంతరం నడిచే ఇతర పరికరాలు", icon: "🔌" }
+    },
+
+    // Specific Practical Hints per Appliance
+    applianceHints: {
+      ac: [
+        "AC ని ఎక్కువ గంటలు వాడుతున్నారా? గదిలో సౌకర్యవంతమైన ఉష్ణోగ్రత (24°C–26°C) ఉంచుతూ, అనవసరమైన సమయాల్లో AC రన్నింగ్ టైమ్‌ను తగ్గించండి.",
+        "AC వాడుతున్నప్పుడు చల్లదనం బయటకు పోకుండా తలుపులు, కిటికీలు సరిగ్గా మూసి ఉంచండి."
+      ],
+      geyser: [
+        "గీజర్‌ను ఎక్కువగా వాడుతున్నారా? నీరు వేడెక్కిన వెంటనే స్విచ్ ఆఫ్ చేయండి, అనవసరంగా ఆన్‌లో ఉంచకండి."
+      ],
+      fridge: [
+        "ఫ్రిజ్ తలుపును మాటిమాటికీ తెరవడం లేదా ఎక్కువసేపు తెరిచి ఉంచడం నివారించండి."
+      ],
+      pump: [
+        "వాటర్ పంప్‌ను అవసరమైనంత సేపు మాత్రమే నడపండి, ట్యాంక్ నిండగానే మోటార్‌ను వెంటనే ఆపేయండి."
+      ],
+      washing_machine: [
+        "తక్కువ బట్టలను మాటిమాటికీ ఉతకడం కంటే, పూర్తి లోడ్ ఉన్నప్పుడు మాత్రమే వాషింగ్ మెషిన్ నడపండి."
+      ],
+      inverter: [
+        "ఇన్వర్టర్‌కు కనెక్ట్ చేసిన పరికరాల విషయంలో జాగ్రత్త వహించండి, అనవసరమైన లోడ్లను కనెక్ట్ చేయకండి."
+      ],
+      tv: [
+        "టీవీ లేదా సెట్-టాప్ బాక్స్ వాడనప్పుడు మెయిన్ స్విచ్ ఆఫ్ చేయండి. స్టాండ్‌బై పవర్ వృధాను అరికట్టండి."
+      ],
+      iron: [
+        "ప్రతిసారీ ఒక్కో దుస్తువును ఇస్త్రీ చేసే బదులు, అన్ని బట్టలను ఒకేసారి బ్యాచ్‌గా ఇస్త్రీ చేయండి."
+      ],
+      microwave: [
+        "మైక్రోవేవ్ వాడనప్పుడు గోడ ప్లగ్ వద్ద స్విచ్ ఆఫ్ చేయడం ద్వారా స్టాండ్‌బై విద్యుత్ ఖర్చును తగ్గించవచ్చు."
+      ],
+      dishwasher: [
+        "డిష్‌వాషర్ పూర్తిగా నిండినప్పుడు మాత్రమే నడపండి, సాధ్యమైనప్పుడు ఎకో-మోడ్ వాడండి."
+      ],
+      continuous: [
+        "ఇంటి నుండి ఎక్కువ సమయం బయటకు వెళ్లేటప్పుడు వై-ఫై రూటర్లు మరియు ఎంటర్‌టైన్‌మెంట్ పరికరాలను సాకెట్ వద్ద ఆఫ్ చేయండి."
+      ]
+    },
+
+    // Multi-appliance Energy Balancing Tip
+    generalBalancingTip: "గృహ విద్యుత్ సమతుల్యత: అధిక విద్యుత్ తీసుకునే పరికరాలను అనవసరంగా ఒకే సమయంలో కాకుండా వేర్వేరు సమయాల్లో నడపండి. వాడనప్పుడు పరికరాలను స్విచ్ ఆఫ్ చేయడం ఎల్లప్పుడూ మంచిది.",
+
     // Settings Modal
     settingsHeading: "సెట్టింగులు & సహాయం",
     changeLang: "భాష ఎంచుకోండి (Language)",
@@ -481,6 +612,137 @@ export const I18N = {
     saveAmountLabel: "Estimated Monthly Savings:",
     savedText: "Saved",
     extraText: "Extra",
+
+    // Neutral Bill Increase Explanation (BR-NoApplianceBlame)
+    neutralConsumptionIncreaseReason: "Your electricity consumption has increased compared to last month. If you have been using appliances such as your AC or water heater more frequently, this could be one possible reason.",
+
+    // Personalised Household Energy Advisor
+    advisorTitle: "Personalised Household Energy Advisor",
+    advisorSubtitle: "Select your household appliances to view sensible, practical energy-saving suggestions",
+    selectAppliancesTitle: "Select the major appliances present in your home:",
+    applianceOptionalHint: "Note: This profile is used only to personalize helpful suggestions. You do not need to enter technical wattage or specifications.",
+    
+    // Appliance Names
+    applianceAc: "Air Conditioner (AC)",
+    applianceFridge: "Refrigerator",
+    applianceGeyser: "Geyser / Water Heater",
+    appliancePump: "Water Pump / Motor",
+    applianceWashingMachine: "Washing Machine",
+    applianceInverter: "Inverter / Battery Backup",
+    applianceContinuous: "Continuous Devices (TV, Router)",
+
+    // Usage Option Pills
+    usageLow: "Low Usage",
+    usageMedium: "Medium Usage",
+    usageHigh: "Frequent Usage",
+
+    // Personalized Tips
+    tipAcTitle: "Air Conditioner (AC)",
+    tipAcText: "Reduce unnecessary running hours and set your thermostat to a comfortable 24°C–26°C setting rather than 18°C. Every degree higher helps balance overall consumption.",
+    tipGeyserTitle: "Geyser / Water Heater",
+    tipGeyserText: "Switch off the geyser immediately after heating water. Avoid leaving the heater continuously on for extended periods.",
+    tipFridgeTitle: "Refrigerator",
+    tipFridgeText: "Avoid opening the refrigerator door too frequently and ensure proper ventilation clearance around the rear cooling coils.",
+    tipPumpTitle: "Water Pump / Motor",
+    tipPumpText: "Avoid running the pump unnecessarily; turn it off promptly once the overhead storage tank is full.",
+    tipInverterTitle: "Inverter / Battery Backup",
+    tipInverterText: "Manage connected household loads thoughtfully during power backup to minimize battery drain and prolonged recharging cycles.",
+    tipWashingMachineTitle: "Washing Machine",
+    tipWashingMachineText: "Run full loads rather than multiple small washes, and prefer regular or cold wash cycles where possible.",
+    tipContinuousTitle: "Continuous Devices",
+    tipContinuousText: "Switch off entertainment units, set-top boxes, and chargers at the wall outlet when idle to eliminate standby phantom load.",
+
+    // Multi-appliance Energy Balancing
+    energyBalancingTitle: "Household Energy Balancing Advice",
+    energyBalancingText: "Try to stagger heavy electrical loads (for instance, avoid running the water pump and water heater at the exact same time). Spreading operation helps maintain steady, safe household wiring load.",
+
+    // Energy Saving Scenario
+    savingScenarioTitle: "Hypothetical Energy-Saving Scenario",
+    savingScenarioSubtitle: "Explore how reducing your total household consumption could affect your next bill:",
+    currentActualUnitsLabel: "Current Actual Units:",
+    hypotheticalUnitsLabel: "Hypothetical Reduced Units:",
+    unitsSavedLabel: "Estimated Units Saved:",
+    recalculatedBillLabel: "Recalculated Estimated Bill:",
+    potentialRupeeSavingsLabel: "Potential Bill Difference:",
+    hypotheticalDisclaimer: "Hypothetical Scenario Notice: This calculation is a helpful estimate derived from standard tariff slabs for planning purposes. Actual savings depend on official meter readings and billing cycles; never a guaranteed amount.",
+
+    // Home Page - Save on Your Electricity Bill Promo
+    homeSavePromoTitle: "Let us help you save on your electricity bill!",
+    homeSavePromoDesc: "Tell us which appliances you use at home, and we'll share simple, personalised suggestions to help you manage your electricity usage.",
+    btnSetUpAppliances: "Set Up My Appliances",
+    btnManageAppliances: "Manage My Appliances",
+
+    // Home Page - Smart Energy-Saving Tips
+    smartEnergyTipsTitle: "Smart Energy-Saving Tips",
+    smartEnergyTipsDesc: "Small changes in everyday usage can help you manage your electricity consumption.",
+    noAppliancesHomeHint: "You haven't selected any appliances yet. Click 'Set Up My Appliances' above to receive personalised energy-saving hints.",
+
+    // Monthly Bill Comparison Contextual Alerts
+    consumptionIncreasedNotice: "Your electricity consumption has increased compared to last month. If you have been using appliances such as your AC or geyser more frequently, this could be one possible reason.",
+    consumptionDecreasedNotice: "Your electricity consumption has decreased compared to last month. Keep following good energy-saving habits!",
+
+    // Settings - My Home Appliances Section
+    myHomeAppliancesTitle: "My Home Appliances",
+    myHomeAppliancesDesc: "Select the appliances you use at home. This helps us provide practical energy-saving suggestions for your household. Appliance selection is completely optional.",
+    savePreferencesBtn: "Save Preferences",
+    preferencesSavedNotice: "Your appliance preferences have been saved! Returning to Home...",
+    selectedCountText: "appliances selected",
+
+    // 11 Household Appliances
+    appliances: {
+      ac: { name: "Air Conditioner (AC)", icon: "❄️" },
+      fridge: { name: "Refrigerator", icon: "🧊" },
+      geyser: { name: "Geyser / Water Heater", icon: "♨️" },
+      pump: { name: "Water Pump", icon: "💧" },
+      washing_machine: { name: "Washing Machine", icon: "🧺" },
+      tv: { name: "Television", icon: "📺" },
+      inverter: { name: "Inverter", icon: "🔋" },
+      iron: { name: "Electric Iron", icon: "👔" },
+      microwave: { name: "Microwave", icon: "🍲" },
+      dishwasher: { name: "Dishwasher", icon: "🍽️" },
+      continuous: { name: "Other continuously running appliances", icon: "🔌" }
+    },
+
+    // Specific Practical Hints per Appliance
+    applianceHints: {
+      ac: [
+        "Using your AC for long hours? Try reducing unnecessary running time while maintaining a comfortable room temperature (24°C–26°C).",
+        "Keep doors and windows closed while using your AC to avoid unnecessary cooling loss."
+      ],
+      geyser: [
+        "Using your geyser frequently? Try switching it off after use instead of keeping it on unnecessarily."
+      ],
+      fridge: [
+        "Avoid opening your refrigerator frequently or leaving its door open for long periods."
+      ],
+      pump: [
+        "Try avoiding unnecessary water pump operation and switch it off once the required water level is reached."
+      ],
+      washing_machine: [
+        "Try running your washing machine with full loads instead of multiple small loads."
+      ],
+      inverter: [
+        "Be mindful of the appliances connected to your inverter and avoid unnecessary loads."
+      ],
+      tv: [
+        "Switch off your TV and set-top box at the main wall switch when not in use to avoid standby power."
+      ],
+      iron: [
+        "Iron your clothes in batches rather than heating up the iron for single garments."
+      ],
+      microwave: [
+        "Unplug or switch off your microwave at the wall outlet when idle to eliminate standby clock power."
+      ],
+      dishwasher: [
+        "Run the dishwasher only when full and prefer eco-wash or air-dry settings when possible."
+      ],
+      continuous: [
+        "Turn off Wi-Fi routers and entertainment hubs at the socket when leaving home for long periods."
+      ]
+    },
+
+    // Multi-appliance Energy Balancing Tip
+    generalBalancingTip: "Household Energy Balancing: Try to avoid unnecessary simultaneous operation of non-essential high-power appliances where practical, and switch off devices when they are not needed.",
 
     // Settings Modal
     settingsHeading: "Settings & Information",

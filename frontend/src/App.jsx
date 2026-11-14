@@ -5,7 +5,9 @@ import { HomeScreen } from './components/HomeScreen';
 import { MyBillScreen } from './components/MyBillScreen';
 import { BillHistoryScreen } from './components/BillHistoryScreen';
 import { NextMonthScreen } from './components/NextMonthScreen';
+import { SettingsScreen } from './components/SettingsScreen';
 import { SettingsModal } from './components/SettingsModal';
+import { AdminConsole } from './components/AdminConsole';
 import { 
   Home, Receipt, History, CalendarDays, Zap, Camera, AlertTriangle, CheckCircle2, ArrowRight
 } from 'lucide-react';
@@ -14,6 +16,22 @@ export default function App() {
   const [lang, setLang] = useState(() => localStorage.getItem('teba_lang') || 'te');
   const [activeTab, setActiveTab] = useState('home');
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isAdminOpen, setIsAdminOpen] = useState(false);
+  
+  // Appliance Preferences State (Persisted across visits)
+  const [savedAppliances, setSavedAppliances] = useState(() => {
+    try {
+      const raw = localStorage.getItem('teba_home_appliances');
+      return raw ? JSON.parse(raw) : ['ac', 'fridge', 'geyser', 'pump'];
+    } catch (e) {
+      return ['ac', 'fridge', 'geyser', 'pump'];
+    }
+  });
+
+  const handleSaveAppliances = (newAppliances) => {
+    setSavedAppliances(newAppliances);
+    localStorage.setItem('teba_home_appliances', JSON.stringify(newAppliances));
+  };
   
   // Bill State
   const [sampleList, setSampleList] = useState([]);
@@ -32,13 +50,14 @@ export default function App() {
     document.documentElement.lang = lang;
   }, [lang]);
 
-  // Load sample bills list on mount
+  // Load sample bills list on mount (filter out developer/tester fixtures from normal household view)
   useEffect(() => {
     fetch('/api/samples')
       .then(res => res.json())
       .then(data => {
         if (data.samples) {
-          setSampleList(data.samples);
+          const householdSamples = data.samples.filter(s => !s.id.startsWith('test_'));
+          setSampleList(householdSamples);
         }
       })
       .catch(console.error);
@@ -216,7 +235,10 @@ export default function App() {
       <Header
         lang={lang}
         onSelectLang={handleSelectLanguage}
-        onOpenSettings={() => setIsSettingsOpen(true)}
+        onOpenSettings={() => {
+          setUploadState('idle');
+          setActiveTab('settings');
+        }}
         t={t}
       />
 
@@ -401,9 +423,34 @@ export default function App() {
               <HomeScreen
                 lang={lang}
                 t={t}
+                currentBillData={currentBillData}
+                savedAppliances={savedAppliances}
+                onNavigateToSettings={() => {
+                  setUploadState('idle');
+                  setActiveTab('settings');
+                }}
+                onNavigateToMyBill={() => {
+                  setUploadState('idle');
+                  setActiveTab('mybill');
+                }}
                 onUploadFile={handleUploadFile}
                 onSelectSample={handleSelectSample}
                 sampleList={sampleList}
+              />
+            )}
+
+            {activeTab === 'settings' && (
+              <SettingsScreen
+                lang={lang}
+                t={t}
+                onSelectLang={handleSelectLanguage}
+                onBackToHome={() => {
+                  setUploadState('idle');
+                  setActiveTab('home');
+                }}
+                savedAppliances={savedAppliances}
+                onSaveAppliances={handleSaveAppliances}
+                onOpenAdmin={() => setIsAdminOpen(true)}
               />
             )}
 
@@ -444,6 +491,15 @@ export default function App() {
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         onSelectLang={handleSelectLanguage}
+        onOpenAdmin={() => setIsAdminOpen(true)}
+      />
+
+      {/* Protected Admin & Developer Console (Password Protected) */}
+      <AdminConsole
+        isOpen={isAdminOpen}
+        onClose={() => setIsAdminOpen(false)}
+        lang={lang}
+        t={t}
       />
 
       {/* Gentle Footer with complete bilingual translation */}
