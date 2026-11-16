@@ -1,24 +1,35 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap');
 
 :root {
-  /* Warm, trustworthy household color palette: Teal & Green accents */
-  --primary-teal: #0f766e;
-  --primary-teal-hover: #115e59;
-  --primary-light: #f0fdfa;
-  --accent-green: #059669;
-  --accent-light: #ecfdf5;
-  --warm-bg: #f8faf9;
-  --surface-card: #ffffff;
-  --surface-subtle: #f1f5f3;
-  --text-main: #132a24;
-  --text-muted: #4b635c;
-  --border-light: #d6e2de;
-  --border-subtle: #e6edea;
-  --shadow-warm: 0 4px 16px rgba(15, 118, 110, 0.08);
-  --shadow-lg: 0 10px 24px rgba(15, 118, 110, 0.12);
-  --radius-lg: 18px;
-  --radius-md: 14px;
+  /* Exact Custom Color Palette:
+     Canvas:      #121210 (Obsidian Charcoal Black)
+     Card Cream:  #F5EFEB (Light Warm Cream / Off-white)
+     Coral Red:   #FF4D30 (Primary Action, Reticle Corners, Help Badges)
+     Terracotta:  #C13B22 (Secondary Warm Accent)
+     Sand / Tan:  #D5C4A1 (Placeholder Bars, Dividers, Neutral Accents)
+     Mint Green:  #2DD492 (Status Pill "Image clear", Positive Savings)
+     Taupe Grey:  #7D7565 (Waterfall Base Bar)
+     Solid Black: #181816 (Audio Pill, Total Pill, What-If Pill)
+     Pure White:  #FFFFFF
+  */
+  --primary-teal: #FF4D30;
+  --primary-teal-hover: #E03E24;
+  --primary-light: #FFF0ED;
+  --accent-green: #2DD492;
+  --accent-light: rgba(45, 212, 146, 0.15);
+  --warm-bg: #121210;
+  --surface-card: #F5EFEB;
+  --surface-subtle: #ECE4D8;
+  --text-main: #181816;
+  --text-muted: #6B665C;
+  --border-light: #D5C4A1;
+  --border-subtle: rgba(213, 196, 161, 0.4);
+  --shadow-warm: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.5);
+  --radius-lg: 24px;
+  --radius-md: 16px;
   --radius-sm: 8px;
+  --font-serif: 'Playfair Display', Georgia, 'Noto Sans Telugu', serif;
   --font-family: 'Plus Jakarta Sans', 'Noto Sans Telugu', 'Gautami', 'Nirmala UI', system-ui, -apple-system, sans-serif;
 }
 
@@ -39,12 +50,12 @@ body {
 
 /* App Header */
 .simple-header {
-  background: #ffffff;
-  border-bottom: 1.5px solid var(--border-light);
+  background: #181816;
+  border-bottom: 1.5px solid #282724;
   position: sticky;
   top: 0;
   z-index: 40;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
 }
 
 .header-inner {
@@ -66,26 +77,28 @@ body {
 .brand-icon-circle {
   width: 44px;
   height: 44px;
-  background: var(--primary-light);
-  border: 1.5px solid #99f6e4;
+  background: var(--coral-red, #FF4D30);
+  border: 1.5px solid #FF7A64;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--primary-teal);
+  color: #FFFFFF;
   font-size: 1.4rem;
+  box-shadow: 0 4px 12px rgba(255, 77, 48, 0.35);
 }
 
 .brand-name {
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: var(--primary-teal);
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #F5EFEB;
   line-height: 1.2;
 }
 
 .brand-sub {
   font-size: 0.78rem;
-  color: var(--text-muted);
+  color: #D5C4A1;
 }
 
 .header-right-tools {
@@ -98,8 +111,8 @@ body {
 .lang-switcher-pill {
   display: inline-flex;
   align-items: center;
-  background: var(--surface-subtle);
-  border: 1.5px solid var(--border-light);
+  background: #252421;
+  border: 1.5px solid #383632;
   border-radius: 24px;
   padding: 3px 6px;
   gap: 2px;
@@ -112,33 +125,33 @@ body {
   border-radius: 18px;
   font-size: 0.88rem;
   font-weight: 700;
-  color: var(--text-muted);
+  color: #D5C4A1;
   cursor: pointer;
   transition: all 0.2s ease;
   line-height: 1.2;
 }
 
 .lang-btn-opt:hover {
-  color: var(--primary-teal);
+  color: #FFFFFF;
 }
 
 .lang-btn-opt.active {
-  background: var(--primary-teal);
+  background: #FF4D30;
   color: #ffffff;
-  box-shadow: 0 2px 6px rgba(15, 118, 110, 0.25);
+  box-shadow: 0 2px 8px rgba(255, 77, 48, 0.4);
 }
 
 .lang-divider {
-  color: #94a3b8;
+  color: #6B665C;
   font-size: 0.85rem;
   font-weight: 400;
   user-select: none;
 }
 
 .header-btn {
-  background: var(--surface-subtle);
-  border: 1.5px solid var(--border-light);
-  color: var(--text-main);
+  background: #252421;
+  border: 1.5px solid #383632;
+  color: #F5EFEB;
   padding: 0.45rem 0.75rem;
   border-radius: 50%;
   width: 40px;
@@ -147,6 +160,13 @@ body {
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.header-btn:hover {
+  background: #33312C;
+  color: #FF4D30;
+}
   transition: all 0.2s ease;
 }
 

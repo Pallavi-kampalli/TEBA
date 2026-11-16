@@ -21,7 +21,63 @@ export function HomeScreen({
 }) {
   const cameraInputRef = useRef(null);
   const fileInputRef = useRef(null);
+  const videoRef = useRef(null);
+  const streamRef = useRef(null);
   const [showSampleModal, setShowSampleModal] = useState(false);
+  const [isLiveCameraOpen, setIsLiveCameraOpen] = useState(false);
+  const [cameraFacing, setCameraFacing] = useState('environment');
+
+  const startCamera = async (facing = cameraFacing) => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      cameraInputRef.current?.click();
+      return;
+    }
+    try {
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(t => t.stop());
+      }
+      setIsLiveCameraOpen(true);
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+        audio: false
+      });
+      streamRef.current = stream;
+      setTimeout(() => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          videoRef.current.play().catch(console.error);
+        }
+      }, 50);
+    } catch (err) {
+      console.warn("Direct camera streaming unavailable, falling back to system camera/file:", err);
+      setIsLiveCameraOpen(false);
+      cameraInputRef.current?.click();
+    }
+  };
+
+  const stopCamera = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(t => t.stop());
+      streamRef.current = null;
+    }
+    setIsLiveCameraOpen(false);
+  };
+
+  const captureLivePhoto = () => {
+    if (!videoRef.current || videoRef.current.videoWidth === 0) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = videoRef.current.videoWidth;
+    canvas.height = videoRef.current.videoHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
+    stopCamera();
+    canvas.toBlob((blob) => {
+      if (blob) {
+        const file = new File([blob], 'camera_captured_bill.jpg', { type: 'image/jpeg' });
+        onUploadFile(file);
+      }
+    }, 'image/jpeg', 0.92);
+  };
 
   const handleCameraChange = (e) => {
     const file = e.target.files?.[0];
@@ -74,7 +130,7 @@ export function HomeScreen({
           {/* Primary Action Buttons (Take Photo & Upload Bill) */}
           <div className="hero-actions-container">
             <button
-              onClick={() => cameraInputRef.current?.click()}
+              onClick={() => startCamera()}
               className="action-btn-camera"
               aria-label={t.takePhotoBtn}
             >
@@ -435,6 +491,76 @@ export function HomeScreen({
           </div>
         </div>
       </div>
+
+      {/* Live Camera Viewfinder Modal (Any Device with Camera Support) */}
+      {isLiveCameraOpen && (
+        <div className="simple-modal-backdrop" onClick={stopCamera}>
+          <div className="simple-modal-content" style={{ maxWidth: '440px', background: '#F5EFEB', borderRadius: '28px', padding: '1.25rem' }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+              <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#7D7565', letterSpacing: '0.08em' }}>01 LIVE CAMERA SCAN</span>
+              <button
+                onClick={() => {
+                  const nextMode = cameraFacing === 'environment' ? 'user' : 'environment';
+                  setCameraFacing(nextMode);
+                  startCamera(nextMode);
+                }}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.1rem' }}
+                title="Flip Camera"
+              >
+                🔄
+              </button>
+            </div>
+
+            {/* Viewfinder with Coral Corner Brackets */}
+            <div style={{
+              width: '100%', height: '280px', background: '#ECE4D8', borderRadius: '20px',
+              position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              border: '1px solid rgba(125, 117, 101, 0.2)'
+            }}>
+              {/* 4 Coral Corner Brackets */}
+              <div style={{ position: 'absolute', top: '14px', left: '14px', width: '26px', height: '26px', borderTop: '3.5px solid #FF4D30', borderLeft: '3.5px solid #FF4D30', borderTopLeftRadius: '6px', pointerEvents: 'none', zIndex: 10 }}></div>
+              <div style={{ position: 'absolute', top: '14px', right: '14px', width: '26px', height: '26px', borderTop: '3.5px solid #FF4D30', borderRight: '3.5px solid #FF4D30', borderTopRightRadius: '6px', pointerEvents: 'none', zIndex: 10 }}></div>
+              <div style={{ position: 'absolute', bottom: '14px', left: '14px', width: '26px', height: '26px', borderBottom: '3.5px solid #FF4D30', borderLeft: '3.5px solid #FF4D30', borderBottomLeftRadius: '6px', pointerEvents: 'none', zIndex: 10 }}></div>
+              <div style={{ position: 'absolute', bottom: '14px', right: '14px', width: '26px', height: '26px', borderBottom: '3.5px solid #FF4D30', borderRight: '3.5px solid #FF4D30', borderBottomRightRadius: '6px', pointerEvents: 'none', zIndex: 10 }}></div>
+
+              <video ref={videoRef} playsInline autoPlay muted style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            </div>
+
+            {/* Status Pill: Mint Green "✓ Image clear" */}
+            <div style={{ margin: '0.85rem 0', display: 'flex', justifyContent: 'center' }}>
+              <div style={{
+                background: '#2DD492', color: '#181816', padding: '0.45rem 1.25rem', borderRadius: '999px',
+                fontWeight: 800, fontSize: '0.88rem', display: 'inline-flex', alignItems: 'center', gap: '0.4rem', width: '100%', justifyContent: 'center'
+              }}>
+                <span>✓</span>
+                <span>Align electricity bill inside corner brackets</span>
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
+              <button
+                onClick={captureLivePhoto}
+                style={{
+                  flex: 1, background: '#FF4D30', color: '#FFFFFF', border: 'none', padding: '0.85rem',
+                  borderRadius: '16px', fontWeight: 800, fontSize: '1rem', cursor: 'pointer', boxShadow: '0 4px 14px rgba(255, 77, 48, 0.4)'
+                }}
+              >
+                📸 Capture Photo
+              </button>
+              <button
+                onClick={stopCamera}
+                style={{
+                  background: '#181816', color: '#FFFFFF', border: 'none', padding: '0.85rem 1.2rem',
+                  borderRadius: '16px', fontWeight: 700, fontSize: '0.9rem', cursor: 'pointer'
+                }}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Sample Bill Selection Modal */}
       {showSampleModal && (

@@ -16,13 +16,13 @@ TELUGU_GLOSSARY: Dict[str, Dict[str, str]] = {
         "desc_en": "The consumption-based charge per unit (kWh) calculated as per TGERC slab rates."
     },
     "customer_charges": {
-        "term_te": "కస్టమర్ ఛార్జీలు (స్థిర ఛార్జీలు)",
-        "term_en": "Customer / Fixed Charges",
+        "term_te": "మీటర్ సర్వీస్ ఛార్జీలు",
+        "term_en": "Fixed Charges",
         "desc_te": "మీటర్ నిర్వహణ మరియు విద్యుత్ లైన్ల భద్రత కోసం ప్రతినెలా చెల్లించవలసిన స్థిరమైన మొత్తం.",
         "desc_en": "Fixed monthly service charge for meter maintenance and distribution infrastructure."
     },
     "electricity_duty": {
-        "term_te": "విద్యుత్ సుంకం (Electricity Duty)",
+        "term_te": "ప్రభుత్వ విద్యుత్ పన్ను",
         "term_en": "Electricity Duty",
         "desc_te": "తెలంగాణ ప్రభుత్వం నిర్ణయించిన సుంకం (ప్రతి యూనిట్‌కు 6 పైసలు).",
         "desc_en": "State statutory duty levied at 6 paise per unit consumed."
@@ -52,9 +52,9 @@ TELUGU_GLOSSARY: Dict[str, Dict[str, str]] = {
         "desc_en": "Unpaid balance carried forward from earlier billing cycles."
     },
     "adjustments": {
-        "term_te": "సర్దుబాటు ఛార్జీలు (Adjustments)",
-        "term_en": "Adjustments / Surcharges",
-        "desc_te": "ఇంధన ఖర్చుల సర్దుబాటు (FSA) లేదా గత సైకిల్ సవరణలు.",
+        "term_te": "సర్దుబాటు ఛార్జీలు",
+        "term_en": "Adjustments",
+        "desc_te": "ఇంధన ఖర్చుల సర్దుబాటు లేదా గత సైకిల్ సవరణలు.",
         "desc_en": "Fuel cost adjustments, true-up charges, or administrative corrections."
     }
 }
@@ -205,18 +205,36 @@ def generate_bill_explanation(
         candidate_summary_en = simulated_hallucinated_text
         candidate_summary_te = simulated_hallucinated_text
     else:
-        candidate_summary_te = (
-            f"{readings_prefix_te}"
-            f"ఈ {days} రోజుల బిల్లింగ్ కాలంలో మీరు {units:.0f} యూనిట్ల విద్యుత్‌ను వినియోగించారు. "
-            f"విద్యుత్ ఛార్జీలు ₹{energy_chg:.2f}, కస్టమర్ ఛార్జీలు ₹{cust_chg:.2f}, సుంకం ₹{duty:.2f}. "
-            f"మొత్తం చెల్లించవలసిన బిల్లు ₹{grand_total:.2f}."
-        )
-        candidate_summary_en = (
-            f"{readings_prefix_en}"
-            f"During this {days}-day billing period, you consumed {units:.0f} units of electricity. "
-            f"Energy charges are ₹{energy_chg:.2f}, customer charges are ₹{cust_chg:.2f}, duty is ₹{duty:.2f}. "
-            f"Total payable amount is ₹{grand_total:.2f}."
-        )
+        if subsidy > 0 and grand_total <= 0:
+            candidate_summary_te = (
+                f"{readings_prefix_te}"
+                f"నమస్కారం! ఈ {days} రోజుల కాలంలో మీరు {units:.0f} యూనిట్ల కరెంట్ వాడారు. "
+                f"తెలంగాణ ప్రభుత్వ గృహజ్యోతి పథకం కింద 200 యూనిట్ల లోపు ఉన్నందున ₹{subsidy:.2f} మొత్తం ప్రభుత్వమే చెల్లించింది! "
+                f"అందువల్ల మీరు చెల్లించవలసిన బిల్లు ₹{grand_total:.2f} (పూర్తిగా ఉచితం, సున్నా బిల్లు)."
+            )
+            candidate_summary_en = (
+                f"{readings_prefix_en}"
+                f"Hello! During this {days}-day period, you consumed {units:.0f} units of electricity. "
+                f"Under the Telangana Gruha Jyothi scheme, your full charges of ₹{subsidy:.2f} are subsidized by the government! "
+                f"Your total payable bill is ₹{grand_total:.2f} (Zero Bill)."
+            )
+        else:
+            candidate_summary_te = (
+                f"{readings_prefix_te}"
+                f"నమస్కారం! ఈ {days} రోజుల కాలంలో మీరు {units:.0f} యూనిట్ల కరెంట్ వాడారు. "
+                f"1. ఫ్యాన్లు, లైట్లు వాడిన కరెంట్ ఖర్చు: ₹{energy_chg:.2f}. "
+                f"2. మీటర్ సర్వీస్ ఛార్జీ: ₹{cust_chg:.2f}. "
+                f"3. ప్రభుత్వ పన్ను: ₹{duty:.2f}. "
+                f"ఈ నెల మీరు మొత్తం చెల్లించవలసిన బిల్లు: ₹{grand_total:.2f}."
+            )
+            candidate_summary_en = (
+                f"{readings_prefix_en}"
+                f"Hello! During this {days}-day period, you consumed {units:.0f} units of electricity. "
+                f"1. Electricity usage charges: ₹{energy_chg:.2f}. "
+                f"2. Meter service charge: ₹{cust_chg:.2f}. "
+                f"3. Government duty: ₹{duty:.2f}. "
+                f"Total payable bill amount is ₹{grand_total:.2f}."
+            )
 
     # Perform Provenance Check (AT-06)
     prov_pass_en, violations_en = verify_numeric_provenance(candidate_summary_en, allowed_numbers)
@@ -229,13 +247,13 @@ def generate_bill_explanation(
         # Fall back to safe deterministic template
         final_summary_te = (
             f"{readings_prefix_te}"
-            f"వినియోగించిన యూనిట్లు {units:.0f}, విద్యుత్ ఛార్జీలు ₹{energy_chg:.2f}, "
-            f"కస్టమర్ ఛార్జీలు ₹{cust_chg:.2f}, సుంకం ₹{duty:.2f}. "
+            f"కరెంట్ వాడకం {units:.0f} యూనిట్లు. వాడినందుకు ₹{energy_chg:.2f}, "
+            f"మీటర్ ఛార్జీ ₹{cust_chg:.2f}, ప్రభుత్వ పన్ను ₹{duty:.2f}. "
             f"మొత్తం చెల్లించవలసినది: ₹{grand_total:.2f}."
         )
         final_summary_en = (
             f"{readings_prefix_en}"
-            f"Bill details: Units consumed {units:.0f}, Energy charges ₹{energy_chg:.2f}, "
+            f"Units consumed {units:.0f}, Energy charges ₹{energy_chg:.2f}, "
             f"Customer charges ₹{cust_chg:.2f}, Duty ₹{duty:.2f}. "
             f"Total payable: ₹{grand_total:.2f}."
         )

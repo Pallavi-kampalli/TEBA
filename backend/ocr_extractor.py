@@ -6,7 +6,7 @@ Compliant with SRS FR-EXT-01 to FR-EXT-09, FR-UPL-07, FR-UPL-08, BR-12, AT-01, A
 
 from typing import Dict, Any, Optional
 import re
-from backend.image_quality import analyze_image_quality
+from backend.image_quality import analyze_image_quality, check_is_electricity_bill
 from backend.sample_bills import SAMPLE_BILLS_DATA, render_synthetic_bill_image
 from backend.config import SYSTEM_CONFIG
 
@@ -22,14 +22,26 @@ def extract_bill_fields(
     Extracts bill fields with layout identification, confidence scores,
     bounding box regions, and PII masking.
     """
-    # 1. Non-bill check (AT-02, FR-UPL-08)
-    if is_non_bill or "invoice" in filename.lower() and "electric" not in filename.lower() and not sample_id:
+    # 1. Non-bill check (AT-02, FR-UPL-08): Rejects non-bill documents and random images (selfies, rooms, nature)
+    if is_non_bill or ("invoice" in filename.lower() and "electric" not in filename.lower() and not sample_id):
         return {
             "success": False,
             "error_code": "UNSUPPORTED_DOCUMENT_TYPE",
             "message_te": "సమర్పించిన పత్రం తెలంగాణ విద్యుత్ బిల్లు (TGSPDCL / TGNPDCL) లాగా గుర్తించబడలేదు. దయచేసి సరైన విద్యుత్ బిల్లును అప్‌లోడ్ చేయండి.",
             "message_en": "The uploaded document is not recognized as a supported Telangana electricity bill (TGSPDCL / TGNPDCL). Please upload an electricity bill."
         }
+
+    # For user-uploaded images without a verified sample_id, perform strict document verification
+    if not sample_id:
+        is_valid_doc, doc_code, doc_metrics = check_is_electricity_bill(image_bytes, filename=filename)
+        if not is_valid_doc:
+            return {
+                "success": False,
+                "error_code": doc_code,
+                "quality_metrics": doc_metrics,
+                "message_te": "సమర్పించిన చిత్రం తెలంగాణ విద్యుత్ బిల్లు లాగా గుర్తించబడలేదు. దయచేసి సరైన విద్యుత్ బిల్లును అప్‌లోడ్ చేయండి లేదా ఫోటో తీయండి.",
+                "message_en": "The uploaded image is not recognized as a Telangana electricity bill. Please upload or capture an electricity bill."
+            }
 
     # 2. Image Quality Assessment Gate (AT-01, FR-UPL-04, FR-UPL-05)
     quality_result = analyze_image_quality(image_bytes)
