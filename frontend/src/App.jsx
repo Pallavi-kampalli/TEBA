@@ -1,42 +1,26 @@
 import React, { useState, useEffect } from 'react';
 import { I18N } from './i18n';
 import { Header } from './components/Header';
-import { HomeScreen } from './components/HomeScreen';
-import { MyBillScreen } from './components/MyBillScreen';
-import { BillHistoryScreen } from './components/BillHistoryScreen';
-import { NextMonthScreen } from './components/NextMonthScreen';
-import { SettingsScreen } from './components/SettingsScreen';
-import { SettingsModal } from './components/SettingsModal';
-import { AdminConsole } from './components/AdminConsole';
-import { ExtractedFieldVerification } from './components/ExtractedFieldVerification';
+import { ScanScreen } from './components/ScanScreen';
+import { ExplainScreen } from './components/ExplainScreen';
+import { TraceScreen } from './components/TraceScreen';
+import { AcceptanceTestsModal } from './components/AcceptanceTestsModal';
+import { PrivacyModal } from './components/PrivacyModal';
 import { ChatBot } from './components/ChatBot';
-import { 
-  Home, Receipt, History, CalendarDays, Zap, Camera, AlertTriangle, CheckCircle2, ArrowRight
-} from 'lucide-react';
 
 export default function App() {
   const [lang, setLang] = useState(() => localStorage.getItem('teba_lang') || 'te');
-  const [activeTab, setActiveTab] = useState('home');
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [isAdminOpen, setIsAdminOpen] = useState(false);
-  
-  // Appliance Preferences State (Persisted across visits)
-  const [savedAppliances, setSavedAppliances] = useState(() => {
-    try {
-      const raw = localStorage.getItem('teba_home_appliances');
-      return raw ? JSON.parse(raw) : ['ac', 'fridge', 'geyser', 'pump'];
-    } catch (e) {
-      return ['ac', 'fridge', 'geyser', 'pump'];
-    }
-  });
+  const [currentStep, setCurrentStep] = useState(1); // 1: Scan, 2: Explain, 3: Trace & Forecast
 
-  const handleSaveAppliances = (newAppliances) => {
-    setSavedAppliances(newAppliances);
-    localStorage.setItem('teba_home_appliances', JSON.stringify(newAppliances));
-  };
-  
-  // Bill State
-  const [sampleList, setSampleList] = useState([]);
+  // Modals State
+  const [isTestsOpen, setIsTestsOpen] = useState(false);
+  const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
+
+  // Bill Intake State
+  const [selectedSampleId, setSelectedSampleId] = useState('tgspdcl_standard_142');
+  const [currentUnits, setCurrentUnits] = useState(142);
+  const [customImageSrc, setCustomImageSrc] = useState(null);
+  const [isProcessing, setIsProcessing] = useState(false);
   const [currentBillData, setCurrentBillData] = useState(null);
 
   // Feature 1: Monthly Consumption History (6 billing cycles)
@@ -48,71 +32,22 @@ export default function App() {
     { id: 'h5', month: 'Sep 2026', units: 135, days: 30, bill_date: '2026-09-15', total: 605 },
     { id: 'h6', month: 'Oct 2026', units: 142, days: 30, bill_date: '2026-10-15', total: 640 },
   ]);
-  const [forecastData, setForecastData] = useState(null);
-
-  // Feature 2: Extracted Field Verification State
-  const [verificationData, setVerificationData] = useState(null);
-  
-  // Upload & Verification States: 'idle' | 'loading' | 'unclear_photo' | 'verifying' | 'confirm_uncertain'
-  const [uploadState, setUploadState] = useState('idle');
-  const [unclearError, setUnclearError] = useState(null);
-  const [uncertainReviewData, setUncertainReviewData] = useState(null);
-  const [confirmedFormValues, setConfirmedFormValues] = useState({});
 
   const t = I18N[lang] || I18N.te;
+  const isTe = lang === 'te';
 
   useEffect(() => {
     localStorage.setItem('teba_lang', lang);
     document.documentElement.lang = lang;
   }, [lang]);
 
-  // Fetch forecast using the existing forecast_engine API
-  const updateForecastFromHistory = async (historyList) => {
-    try {
-      const historyPayload = historyList.map(h => ({
-        units_consumed: Number(h.units || h.units_consumed || 0),
-        billing_days: Number(h.days || h.billing_days || 30),
-        total_amount_payable: Number(h.total || 0),
-        bill_date: h.bill_date || '2026-10-15'
-      }));
-
-      const res = await fetch('/api/bill/forecast', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          history: historyPayload,
-          forecast_days: 30,
-          gruha_jyothi_enrolled: false
-        })
-      });
-      const data = await res.json();
-      setForecastData(data);
-    } catch (err) {
-      console.error('Forecast fetch failed:', err);
-    }
-  };
-
-  // Load sample bills list on mount and compute initial forecast
+  // Load initial default bill on mount
   useEffect(() => {
-    fetch('/api/samples')
-      .then(res => res.json())
-      .then(data => {
-        if (data.samples) {
-          const householdSamples = data.samples.filter(s => !s.id.startsWith('test_'));
-          setSampleList(householdSamples);
-        }
-      })
-      .catch(console.error);
-
-    // Initial forecast based on default 6-cycle history
-    updateForecastFromHistory(consumptionHistory);
-
-    // Pre-load default standard bill
-    loadBillById('tgspdcl_standard_142');
+    loadBillData(selectedSampleId, currentUnits);
   }, []);
 
-  const loadBillById = async (sampleId) => {
-    setUploadState('loading');
+  const loadBillData = async (sampleId, units = 142) => {
+    setIsProcessing(true);
     try {
       const formData = new FormData();
       formData.append('sample_id', sampleId);
@@ -127,6 +62,11 @@ export default function App() {
       Object.entries(ext.fields || {}).forEach(([k, v]) => {
         initFields[k] = v.value;
       });
+
+      if (units) {
+        initFields.units = units;
+        initFields.units_consumed = units;
+      }
 
       const calcRes = await fetch('/api/bill/calculate', {
         method: 'POST',
@@ -145,21 +85,35 @@ export default function App() {
         calculation: calcData.calculation,
         explanation: calcData.explanation
       });
-      setUploadState('idle');
     } catch (err) {
-      console.error('Failed to load bill:', err);
-      setUploadState('idle');
+      console.error('Failed to load bill data:', err);
+    } finally {
+      setIsProcessing(false);
     }
   };
 
-  const handleUploadFile = async (file) => {
-    if (file.size > 15 * 1024 * 1024) {
-      alert(t.fileTooLarge);
-      return;
-    }
+  const handleSelectSample = (sampleId) => {
+    setSelectedSampleId(sampleId);
+    setCustomImageSrc(null);
+    let sampleUnits = 142;
+    if (sampleId === 'tgspdcl_gruha_jyothi_195') sampleUnits = 195;
+    else if (sampleId === 'tgnpdcl_standard_180') sampleUnits = 180;
+    else if (sampleId === 'tgspdcl_prior_month_120') sampleUnits = 120;
+    setCurrentUnits(sampleUnits);
+    loadBillData(sampleId, sampleUnits);
+  };
 
-    setUploadState('loading');
+  const handleUpdateUnits = (units) => {
+    setCurrentUnits(units);
+    loadBillData(selectedSampleId, units);
+  };
+
+  const handleUploadFile = async (file) => {
+    setIsProcessing(true);
     try {
+      const previewUrl = URL.createObjectURL(file);
+      setCustomImageSrc(previewUrl);
+
       const formData = new FormData();
       formData.append('file', file);
 
@@ -169,389 +123,135 @@ export default function App() {
       });
       const ext = await procRes.json();
 
-      // If document could not be read or failed image quality check
-      if (!ext.success) {
-        setUnclearError(ext);
-        setUploadState('unclear_photo');
-        return;
-      }
-
-      // Feature 2: Route directly to dedicated Extracted Field Verification screen
-      setVerificationData(ext);
-      setUploadState('verifying');
-    } catch (err) {
-      console.error('File upload failed:', err);
-      setUploadState('unclear_photo');
-    }
-  };
-
-  // Feature 2: Confirm Extracted Field Verification and recompute deterministically
-  const handleConfirmVerification = async (confirmedFields) => {
-    setUploadState('loading');
-    try {
       const initFields = {};
-      Object.entries(confirmedFields || {}).forEach(([k, v]) => {
-        initFields[k] = (v && typeof v === 'object' && 'value' in v) ? v.value : v;
+      Object.entries(ext.fields || {}).forEach(([k, v]) => {
+        initFields[k] = v.value;
       });
+
+      const parsedUnits = Number(initFields.units ?? initFields.units_consumed ?? 142);
+      setCurrentUnits(parsedUnits);
 
       const calcRes = await fetch('/api/bill/calculate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          sample_id: verificationData?.sample_id || 'verified_bill',
+          sample_id: 'uploaded_bill',
           fields: initFields,
           user_enrolled_gj: true
         })
       });
       const calcData = await calcRes.json();
 
-      const newBill = {
-        sample_id: verificationData?.sample_id || 'verified_bill',
-        fields: confirmedFields,
-        calculation: calcData.calculation,
-        explanation: calcData.explanation
-      };
-      setCurrentBillData(newBill);
-
-      // Feature 1: Update latest billing cycle in Monthly Consumption History
-      const verifiedUnits = Number(initFields.units_consumed ?? initFields.units ?? 142);
-      const verifiedDays = Number(initFields.billing_days ?? 30);
-      const verifiedPayable = Number(calcData.calculation?.grand_computed_total ?? initFields.total_amount_payable ?? 640);
-
-      setConsumptionHistory(prev => {
-        const nextHist = [...prev];
-        if (nextHist.length > 0) {
-          nextHist[nextHist.length - 1] = {
-            ...nextHist[nextHist.length - 1],
-            units: verifiedUnits,
-            days: verifiedDays,
-            total: verifiedPayable
-          };
-        }
-        updateForecastFromHistory(nextHist);
-        return nextHist;
-      });
-
-      setUploadState('idle');
-      setActiveTab('home');
-    } catch (err) {
-      console.error('Calculation after verification failed:', err);
-      setUploadState('idle');
-    }
-  };
-
-  // Submit confirmed uncertain fields
-  const handleConfirmUncertainFields = async () => {
-    if (!uncertainReviewData) return;
-    setUploadState('loading');
-
-    try {
-      const mergedFields = {};
-      Object.entries(uncertainReviewData.rawExtracted || {}).forEach(([k, v]) => {
-        mergedFields[k] = v.value;
-      });
-      // Override with user confirmed values
-      Object.entries(confirmedFormValues).forEach(([k, v]) => {
-        mergedFields[k] = isNaN(Number(v)) ? v : Number(v);
-      });
-
-      const calcRes = await fetch('/api/bill/calculate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sample_id: uncertainReviewData.sample_id,
-          fields: mergedFields,
-          user_enrolled_gj: true
-        })
-      });
-      const calcData = await calcRes.json();
-
       setCurrentBillData({
-        sample_id: uncertainReviewData.sample_id,
-        fields: uncertainReviewData.rawExtracted,
+        sample_id: 'uploaded_bill',
+        fields: ext.fields,
         calculation: calcData.calculation,
         explanation: calcData.explanation
       });
-
-      setUploadState('idle');
-      setActiveTab('mybill');
     } catch (err) {
-      console.error('Calculation after review failed:', err);
-      setUploadState('idle');
+      console.error('File upload processing failed:', err);
+    } finally {
+      setIsProcessing(false);
     }
   };
 
-  const handleSelectSample = async (sampleId) => {
-    setUploadState('loading');
-    try {
-      const formData = new FormData();
-      formData.append('sample_id', sampleId);
-
-      const procRes = await fetch('/api/bill/process', {
-        method: 'POST',
-        body: formData
-      });
-      const ext = await procRes.json();
-      setVerificationData(ext);
-      setUploadState('verifying');
-    } catch (err) {
-      console.error('Failed to load sample for verification:', err);
-      setUploadState('idle');
-    }
-  };
-
-  const handleSelectLanguage = (newLang) => {
-    setLang(newLang);
+  const handleExplainBill = () => {
+    setCurrentStep(2);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <div className="simple-app-root">
-      {/* Friendly Clean Header with clearly visible English | తెలుగు switcher */}
+    <div className="teba-app-root" style={{ minHeight: '100vh', background: '#121210', color: '#F5EFEB' }}>
+      {/* 1. TOP APP BAR */}
       <Header
         lang={lang}
-        onSelectLang={handleSelectLanguage}
-        onOpenSettings={() => {
-          setUploadState('idle');
-          setActiveTab('settings');
-        }}
-        t={t}
+        onSelectLang={setLang}
+        onOpenTests={() => setIsTestsOpen(true)}
+        onOpenPrivacy={() => setIsPrivacyOpen(true)}
       />
 
-      {/* Simplified 4-Tab Navigation */}
-      <nav className="simple-nav">
-        <div className="nav-container">
+      {/* 2. THREE-STEP SEGMENTED NAVIGATION BAR */}
+      <nav className="flow-stepper-bar" aria-label="3 Tabs Navigation">
+        <div className="stepper-inner">
           <button
-            className={`nav-item ${activeTab === 'home' && uploadState === 'idle' ? 'active' : ''}`}
-            onClick={() => {
-              setUploadState('idle');
-              setActiveTab('home');
-            }}
-            aria-label={t.navHome}
+            className={`flow-step-btn ${currentStep === 1 ? 'active' : ''}`}
+            onClick={() => setCurrentStep(1)}
           >
-            <Home className="nav-item-icon" size={20} />
-            <span>{t.navHome}</span>
+            <span className="step-badge">01</span>
+            <span className="step-label">{isTe ? '01 స్కాన్' : '01 Scan'}</span>
           </button>
 
           <button
-            className={`nav-item ${activeTab === 'mybill' && uploadState === 'idle' ? 'active' : ''}`}
-            onClick={() => {
-              setUploadState('idle');
-              setActiveTab('mybill');
-            }}
-            aria-label={t.navMyBill}
+            className={`flow-step-btn ${currentStep === 2 ? 'active' : ''}`}
+            onClick={() => setCurrentStep(2)}
           >
-            <Receipt className="nav-item-icon" size={20} />
-            <span>{t.navMyBill}</span>
+            <span className="step-badge">02</span>
+            <span className="step-label">{isTe ? '02 వివరణ' : '02 Explain'}</span>
           </button>
 
           <button
-            className={`nav-item ${activeTab === 'history' && uploadState === 'idle' ? 'active' : ''}`}
-            onClick={() => {
-              setUploadState('idle');
-              setActiveTab('history');
-            }}
-            aria-label={t.navHistory}
+            className={`flow-step-btn ${currentStep === 3 ? 'active' : ''}`}
+            onClick={() => setCurrentStep(3)}
           >
-            <History className="nav-item-icon" size={20} />
-            <span>{t.navHistory}</span>
-          </button>
-
-          <button
-            className={`nav-item ${activeTab === 'nextmonth' && uploadState === 'idle' ? 'active' : ''}`}
-            onClick={() => {
-              setUploadState('idle');
-              setActiveTab('nextmonth');
-            }}
-            aria-label={t.navNextMonth}
-          >
-            <CalendarDays className="nav-item-icon" size={20} />
-            <span>{t.navNextMonth}</span>
+            <span className="step-badge">03</span>
+            <span className="step-label">{isTe ? '03 మార్పులు & అంచనా' : '03 Trace & Forecast'}</span>
           </button>
         </div>
       </nav>
 
-      {/* Main Content Area */}
-      <main className="content-container">
-        {/* State A: Loading Animation Screen */}
-        {uploadState === 'loading' && (
-          <div className="loading-overlay-box">
-            <div className="pulse-spinner">
-              <Zap size={34} />
-            </div>
-            <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f766e', marginBottom: '0.4rem' }}>
-              {t.readingBillTitle}
-            </h3>
-            <p style={{ fontSize: '0.95rem', color: '#475569' }}>
-              {t.readingBillSub}
-            </p>
-          </div>
-        )}
-
-        {/* State B: Unclear Photo Friendly Guidance Screen */}
-        {uploadState === 'unclear_photo' && (
-          <div className="unclear-photo-box">
-            <div style={{
-              width: '56px', height: '56px', borderRadius: '50%', background: '#fee2e2',
-              color: '#dc2626', display: 'flex', alignItems: 'center', justifyContent: 'center',
-              margin: '0 auto 1rem'
-            }}>
-              <AlertTriangle size={30} />
-            </div>
-
-            <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#991b1b', marginBottom: '0.4rem' }}>
-              {t.unclearPhotoTitle}
-            </h3>
-            <p style={{ fontSize: '0.95rem', color: '#475569', marginBottom: '1.25rem' }}>
-              {t.unclearPhotoSub}
-            </p>
-
-            <div className="tips-list-container">
-              <div className="tips-list-item">
-                <span style={{ fontSize: '1.1rem' }}>📱</span>
-                <div>
-                  <strong>{t.tip1Steady}</strong>
-                </div>
-              </div>
-              <div className="tips-list-item">
-                <span style={{ fontSize: '1.1rem' }}>💡</span>
-                <div>
-                  <strong>{t.tip2Light}</strong>
-                </div>
-              </div>
-              <div className="tips-list-item">
-                <span style={{ fontSize: '1.1rem' }}>📄</span>
-                <div>
-                  <strong>{t.tip3Flat}</strong>
-                </div>
-              </div>
-            </div>
-
-            <button
-              onClick={() => {
-                setUploadState('idle');
-                setActiveTab('home');
-              }}
-              className="big-button-primary"
-              style={{ maxWidth: '320px', margin: '0 auto' }}
-            >
-              <Camera size={20} />
-              <span>{t.tryAgainBtn}</span>
-            </button>
-          </div>
-        )}
-
-        {/* State C: Feature 2 - Dedicated Extracted Field Verification Screen */}
-        {uploadState === 'verifying' && verificationData && (
-          <ExtractedFieldVerification
-            extractedData={verificationData}
+      {/* 3. MAIN CARD CONTAINER */}
+      <main className="app-stage-wrapper">
+        {currentStep === 1 && (
+          <ScanScreen
             lang={lang}
             t={t}
-            onConfirm={handleConfirmVerification}
-            onCancel={() => {
-              setUploadState('idle');
-              setActiveTab('home');
-            }}
+            selectedSampleId={selectedSampleId}
+            onSelectSample={handleSelectSample}
+            currentUnits={currentUnits}
+            onUpdateUnits={handleUpdateUnits}
+            customImageSrc={customImageSrc}
+            onUploadFile={handleUploadFile}
+            onExplainBill={handleExplainBill}
+            isProcessing={isProcessing}
           />
         )}
 
-        {/* State D: Standard Screen Views */}
-        {uploadState === 'idle' && (
-          <>
-            {activeTab === 'home' && (
-              <HomeScreen
-                lang={lang}
-                t={t}
-                currentBillData={currentBillData}
-                consumptionHistory={consumptionHistory}
-                forecastData={forecastData}
-                savedAppliances={savedAppliances}
-                onSaveAppliances={handleSaveAppliances}
-                onNavigateToSettings={() => {
-                  setUploadState('idle');
-                  setActiveTab('settings');
-                }}
-                onNavigateToMyBill={() => {
-                  setUploadState('idle');
-                  setActiveTab('mybill');
-                }}
-                onNavigateToVerification={() => {
-                  if (currentBillData) {
-                    setVerificationData(currentBillData);
-                    setUploadState('verifying');
-                  }
-                }}
-                onUploadFile={handleUploadFile}
-                onSelectSample={handleSelectSample}
-                sampleList={sampleList}
-              />
-            )}
+        {currentStep === 2 && (
+          <ExplainScreen
+            lang={lang}
+            t={t}
+            billData={currentBillData}
+            onNavigateToTrace={() => setCurrentStep(3)}
+            selectedSampleId={selectedSampleId}
+          />
+        )}
 
-            {activeTab === 'settings' && (
-              <SettingsScreen
-                lang={lang}
-                t={t}
-                onSelectLang={handleSelectLanguage}
-                onBackToHome={() => {
-                  setUploadState('idle');
-                  setActiveTab('home');
-                }}
-                savedAppliances={savedAppliances}
-                onSaveAppliances={handleSaveAppliances}
-                onOpenAdmin={() => setIsAdminOpen(true)}
-              />
-            )}
-
-            {activeTab === 'mybill' && (
-              <MyBillScreen
-                lang={lang}
-                t={t}
-                billData={currentBillData}
-                onNavigateToHistory={() => setActiveTab('history')}
-              />
-            )}
-
-            {activeTab === 'history' && (
-              <BillHistoryScreen
-                lang={lang}
-                t={t}
-                currentBillData={currentBillData}
-                consumptionHistory={consumptionHistory}
-                onSelectBill={(sampleId) => {
-                  loadBillById(sampleId);
-                  setActiveTab('mybill');
-                }}
-              />
-            )}
-
-            {activeTab === 'nextmonth' && (
-              <NextMonthScreen
-                lang={lang}
-                t={t}
-              />
-            )}
-          </>
+        {currentStep === 3 && (
+          <TraceScreen
+            lang={lang}
+            t={t}
+            billData={currentBillData}
+            consumptionHistory={consumptionHistory}
+            onNavigateToScan={() => setCurrentStep(1)}
+          />
         )}
       </main>
 
-      {/* Small Profile / Settings Modal */}
-      <SettingsModal
+      {/* 4. ACCEPTANCE TESTS AUDIT MODAL */}
+      <AcceptanceTestsModal
+        isOpen={isTestsOpen}
+        onClose={() => setIsTestsOpen(false)}
         lang={lang}
-        t={t}
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-        onSelectLang={handleSelectLanguage}
-        onOpenAdmin={() => setIsAdminOpen(true)}
       />
 
-      {/* Protected Admin & Developer Console (Password Protected) */}
-      <AdminConsole
-        isOpen={isAdminOpen}
-        onClose={() => setIsAdminOpen(false)}
+      {/* 5. PRIVACY & SETTINGS MODAL */}
+      <PrivacyModal
+        isOpen={isPrivacyOpen}
+        onClose={() => setIsPrivacyOpen(false)}
         lang={lang}
-        t={t}
       />
 
-      {/* Floating Bilingual Telugu & English Voice Assistant & Chatbot */}
+      {/* 6. FLOATING BILINGUAL VOICE ASSISTANT & CHATBOT */}
       <ChatBot
         lang={lang}
         t={t}
@@ -559,13 +259,17 @@ export default function App() {
         consumptionHistory={consumptionHistory}
       />
 
-      {/* Gentle Footer with complete bilingual translation */}
-      <footer className="simple-footer">
-        <p style={{ fontWeight: 600, color: '#132a24', marginBottom: '4px' }}>
-          {t.footerGovtNotice}
+      {/* 7. APP BOTTOM FOOTER */}
+      <footer className="app-bottom-footer">
+        <p style={{ fontWeight: 600, color: '#D5C4A1', marginBottom: '4px' }}>
+          {isTe 
+            ? 'తెలంగాణ విద్యుత్ నియంత్రణ మండలి (TGERC) నిబంధనలకు అనుగుణంగా రూపొందించబడింది.'
+            : 'Designed in compliance with Telangana Electricity Regulatory Commission (TGERC) Orders.'}
         </p>
-        <p style={{ fontSize: '0.78rem', color: '#64748b' }}>
-          {t.footerDisclaimer}
+        <p className="footer-small-note">
+          {isTe
+            ? 'ఇది పౌరుల అవగాహన కోసం స్వతంత్రంగా నిర్మించిన విశ్లేషణ సాధనం.'
+            : 'Independent billing explanation and anticipation assistant for domestic consumers.'}
         </p>
       </footer>
     </div>
