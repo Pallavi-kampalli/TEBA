@@ -227,17 +227,20 @@ export function ChatBot({ lang = 'te', t, currentBillData, consumptionHistory = 
                   </div>
                 )}
                 <div className={`chat-bubble ${m.sender}`}>
-                  <p className="chat-text">{m.text}</p>
+                  <p className="chat-text" style={{ color: m.sender === 'user' ? '#FFFFFF' : '#181816', margin: 0, fontWeight: 500, fontSize: '0.9rem' }}>
+                    {m.text}
+                  </p>
 
                   {/* Audio Speaker Button for Bot Messages */}
                   {m.sender === 'bot' && (
                     <button
                       className={`chat-speak-btn ${speakingIndex === idx ? 'speaking' : ''}`}
+                      style={{ color: '#181816' }}
                       onClick={() => handleSpeak(m.text, idx)}
                       title={lang === 'te' ? 'సమాధానం వినండి' : 'Listen to response'}
                     >
                       {speakingIndex === idx ? <Pause size={13} /> : <Volume2 size={13} />}
-                      <span>{speakingIndex === idx ? (lang === 'te' ? 'ఆపండి' : 'Stop') : (lang === 'te' ? 'వినండి' : 'Listen')}</span>
+                      <span style={{ color: '#181816' }}>{speakingIndex === idx ? (lang === 'te' ? 'ఆపండి' : 'Stop') : (lang === 'te' ? 'వినండి' : 'Listen')}</span>
                     </button>
                   )}
 
@@ -248,6 +251,7 @@ export function ChatBot({ lang = 'te', t, currentBillData, consumptionHistory = 
                         <button
                           key={cIdx}
                           className="chat-chip-pill"
+                          style={{ color: '#181816', fontWeight: 600 }}
                           onClick={() => handleSendMessage(chip)}
                         >
                           {chip}
@@ -287,6 +291,7 @@ export function ChatBot({ lang = 'te', t, currentBillData, consumptionHistory = 
             <input
               type="text"
               className="chat-text-input"
+              style={{ color: '#181816', fontWeight: 600 }}
               placeholder={isListening 
                 ? (lang === 'te' ? 'వింటున్నాను... మాట్లాడండి' : 'Listening... Speak now') 
                 : (lang === 'te' ? 'ప్రశ్న అడగండి (తెలుగు లేదా English)...' : 'Ask a question in Telugu or English...')}

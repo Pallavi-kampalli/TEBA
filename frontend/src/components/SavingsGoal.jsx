@@ -81,20 +81,40 @@ export function SavingsGoal({ lang, t, currentDailyUnits = 4.7 }) {
             />
           </div>
           <div className="savings-presets-row">
-            {PRESETS.map((p) => (
-              <button
-                key={p}
-                className={`savings-preset-btn ${targetBill === p && !gruhaEnrolled ? 'active' : ''}`}
-                onClick={() => {
-                  setGruhaEnrolled(false);
-                  handlePresetClick(p);
-                }}
-              >
-                ₹{p}
-              </button>
-            ))}
+            {PRESETS.map((p) => {
+              const isSelected = targetBill === p && !gruhaEnrolled;
+              return (
+                <button
+                  key={p}
+                  className={`savings-preset-btn ${isSelected ? 'active' : ''}`}
+                  style={isSelected ? {
+                    background: 'rgba(255, 77, 48, 0.15)',
+                    color: '#181816',
+                    border: '2px solid #FF4D30',
+                    fontWeight: 800,
+                    boxShadow: '0 2px 8px rgba(255, 77, 48, 0.25)'
+                  } : {
+                    color: '#181816'
+                  }}
+                  onClick={() => {
+                    setGruhaEnrolled(false);
+                    handlePresetClick(p);
+                  }}
+                >
+                  ₹{p}
+                </button>
+              );
+            })}
             <button
               className={`savings-preset-btn gruha-preset ${gruhaEnrolled && targetBill === 0 ? 'active' : ''}`}
+              style={gruhaEnrolled && targetBill === 0 ? {
+                background: 'rgba(45, 212, 146, 0.2)',
+                color: '#15803d',
+                border: '2px solid #2DD492',
+                fontWeight: 800
+              } : {
+                color: '#181816'
+              }}
               onClick={handleGruhaZeroClick}
             >
               ₹0 ({t.zeroBillBadge})
