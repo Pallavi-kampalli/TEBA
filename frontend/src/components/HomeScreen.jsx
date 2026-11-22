@@ -4,6 +4,7 @@ import {
   ArrowRight, CheckCircle2, AlertCircle, Zap, Settings, ShieldCheck, ChevronRight, Edit3
 } from 'lucide-react';
 import { MonthlyConsumptionChart } from './MonthlyConsumptionChart';
+import { ApplianceEstimator } from './ApplianceEstimator';
 
 export function HomeScreen({ 
   lang, 
@@ -12,6 +13,7 @@ export function HomeScreen({
   consumptionHistory = [],
   forecastData = null,
   savedAppliances = [],
+  onSaveAppliances,
   onNavigateToSettings,
   onNavigateToMyBill,
   onNavigateToVerification,
@@ -403,6 +405,17 @@ export function HomeScreen({
           )}
         </div>
       </div>
+
+      {/* ============================================================ */}
+      {/* APPLIANCE ESTIMATOR: Quick checklist of unit drivers         */}
+      {/* ============================================================ */}
+      <ApplianceEstimator
+        lang={lang}
+        t={t}
+        savedAppliances={savedAppliances}
+        onSaveAppliances={onSaveAppliances}
+        actualBillUnits={currentUnits}
+      />
 
       {/* ============================================================ */}
       {/* ROW 4: Gruha Jyothi Status + 3 Simple Household Benefits     */}

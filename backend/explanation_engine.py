@@ -263,6 +263,27 @@ def generate_bill_explanation(
 
     # Itemized Charge Explanations with Certitude Badges (FR-EXP-08, EIR-UI-04)
     # Badges: 'verified' (from bill image), 'calculated' (by deterministic tariff engine), 'estimated'
+    def _get_region(f_key: str) -> Dict[str, Any]:
+        f = extracted_fields.get(f_key)
+        if isinstance(f, dict) and "region" in f:
+            return f["region"]
+        return {}
+
+    prev_r = extracted_fields.get("previous_reading")
+    curr_r = extracted_fields.get("current_reading")
+    prev_val = float(prev_r["value"] if isinstance(prev_r, dict) else prev_r) if prev_r is not None else None
+    curr_val = float(curr_r["value"] if isinstance(curr_r, dict) else curr_r) if curr_r is not None else None
+    if prev_val is not None and curr_val is not None:
+        units_formula = f"({curr_val:.0f} [Current] - {prev_val:.0f} [Previous]) × 1.0 (MF) = {units:.0f} units"
+        units_formula_te = f"({curr_val:.0f} [ప్రస్తుత రీడింగ్] - {prev_val:.0f} [మునుపటి రీడింగ్]) × 1.0 = {units:.0f} యూనిట్లు"
+    else:
+        units_formula = f"Units = {units:.0f} kWh"
+        units_formula_te = f"వినియోగం = {units:.0f} యూనిట్లు"
+
+    slab_bd = comp.get("slab_breakdown", [])
+    energy_formula_parts = [f"({s['units']:.0f} u × ₹{s['rate']:.2f})" for s in slab_bd]
+    energy_formula = " + ".join(energy_formula_parts) + f" = ₹{energy_chg:.2f}" if energy_formula_parts else f"₹{energy_chg:.2f}"
+
     items: List[Dict[str, Any]] = [
         {
             "id": "units",
@@ -272,6 +293,9 @@ def generate_bill_explanation(
             "value_display": f"{units:.0f} kWh",
             "badge": "verified",
             "amount": units,
+            "formula_en": units_formula,
+            "formula_te": units_formula_te,
+            "region": _get_region("units_consumed") or {"x": 68, "y": 33, "w": 22, "h": 8},
             "explanation_te": f"ఈ కాలంలో మీటర్ ద్వారా నమోదైన విద్యుత్ పరిమాణం {units:.0f} యూనిట్లు (రోజుకు సగటున {units/max(1, days):.1f} యూనిట్లు).",
             "explanation_en": f"Net energy registered across {days} days: {units:.0f} units (avg {units/max(1, days):.1f} units/day).",
             "glossary": TELUGU_GLOSSARY["units_consumed"]
@@ -284,6 +308,9 @@ def generate_bill_explanation(
             "value_display": f"₹{energy_chg:.2f}",
             "badge": "calculated",
             "amount": energy_chg,
+            "formula_en": energy_formula,
+            "formula_te": energy_formula,
+            "region": _get_region("energy_charges") or {"x": 50, "y": 46, "w": 42, "h": 6},
             "explanation_te": f"TGERC స్లాబ్ రేట్ల ప్రకారం {comp.get('assigned_slab_category', 'Domestic')} పరిధిలో లెక్కించబడిన ప్రాథమిక ఛార్జీ.",
             "explanation_en": f"Base consumption charges computed under TGERC {comp.get('assigned_slab_category', 'Domestic')} slabs.",
             "slab_breakdown": comp.get("slab_breakdown", []),
@@ -297,6 +324,9 @@ def generate_bill_explanation(
             "value_display": f"₹{cust_chg:.2f}",
             "badge": "calculated",
             "amount": cust_chg,
+            "formula_en": f"Fixed statutory charge for {comp.get('assigned_slab_category', 'Domestic')} slab = ₹{cust_chg:.2f}",
+            "formula_te": f"{comp.get('assigned_slab_category', 'గృహ')} స్లాబ్ కోసం డిస్కం నిర్ణయించిన స్థిర సేవా రుసుము = ₹{cust_chg:.2f}",
+            "region": _get_region("customer_charges") or {"x": 50, "y": 53, "w": 42, "h": 6},
             "explanation_te": f"మీ స్లాబ్ పరిధికి ప్రభుత్వం మరియు డిస్కం నిర్ణయించిన నెలవారీ స్థిర సేవా రుసుము.",
             "explanation_en": "Fixed monthly service and infrastructure charge mandated by regulatory commission.",
             "glossary": TELUGU_GLOSSARY["customer_charges"]
@@ -309,6 +339,9 @@ def generate_bill_explanation(
             "value_display": f"₹{duty:.2f}",
             "badge": "calculated",
             "amount": duty,
+            "formula_en": f"{units:.0f} units × ₹0.06 state duty rate = ₹{duty:.2f}",
+            "formula_te": f"{units:.0f} యూనిట్లు × ₹0.06 రాష్ట్ర ప్రభుత్వ సుంకం = ₹{duty:.2f}",
+            "region": _get_region("electricity_duty") or {"x": 50, "y": 60, "w": 42, "h": 5},
             "explanation_te": "రాష్ట్ర ప్రభుత్వం విధించే చట్టబద్ధమైన సుంకం (యూనిట్‌కు 6 పైసలు).",
             "explanation_en": "State statutory levy mandated at 6 paise (₹0.06) per unit consumed.",
             "glossary": TELUGU_GLOSSARY["electricity_duty"]
@@ -325,6 +358,9 @@ def generate_bill_explanation(
             "value_display": f"- ₹{subsidy:.2f}",
             "badge": "calculated",
             "amount": -subsidy,
+            "formula_en": f"100% of Energy Charges (<= 200 units) = -₹{subsidy:.2f}",
+            "formula_te": f"200 యూనిట్ల లోపు విద్యుత్ ఛార్జీలు 100% ఉచిత రాయితీ = -₹{subsidy:.2f}",
+            "region": _get_region("subsidy") or {"x": 48, "y": 66, "w": 46, "h": 7},
             "explanation_te": "గృహజ్యోతి పథకం క్రింద అర్హత కలిగిన 200 యూనిట్ల లోపు వినియోగానికి ప్రభుత్వం అందించిన 100% విద్యుత్ రాయితీ.",
             "explanation_en": "100% subsidy on energy charges provided by Telangana Govt for eligible consumption under 200 units.",
             "glossary": TELUGU_GLOSSARY["subsidy"]
@@ -340,6 +376,9 @@ def generate_bill_explanation(
             "value_display": f"₹{adjustments:.2f}",
             "badge": "verified",
             "amount": adjustments,
+            "formula_en": f"Fuel adjustment / true-up surcharge = ₹{adjustments:.2f}",
+            "formula_te": f"ఇంధన సర్దుబాటు / ట్రూ-అప్ ఛార్జీ = ₹{adjustments:.2f}",
+            "region": _get_region("adjustments") or {"x": 50, "y": 70, "w": 42, "h": 5},
             "explanation_te": "బిల్లులో పేర్కొనబడిన సర్దుబాట్లు లేదా ఇంధన సర్దుబాటు ఛార్జీలు (FSA).",
             "explanation_en": "Additional adjustments or fuel surcharge noted on printed bill.",
             "glossary": TELUGU_GLOSSARY["adjustments"]
@@ -354,6 +393,9 @@ def generate_bill_explanation(
             "value_display": f"₹{arrears:.2f}",
             "badge": "verified",
             "amount": arrears,
+            "formula_en": f"Previous unpaid billing balance carried forward = ₹{arrears:.2f}",
+            "formula_te": f"మునుపటి నెలల నుండి చెల్లించని బకాయి = ₹{arrears:.2f}",
+            "region": _get_region("arrears") or {"x": 50, "y": 70, "w": 42, "h": 5},
             "explanation_te": "మునుపటి నెలల నుండి చెల్లించకుండా మిగిలి ఉన్న బకాయి మొత్తం.",
             "explanation_en": "Unpaid balance carried forward from previous cycles.",
             "glossary": TELUGU_GLOSSARY["arrears"]
@@ -368,6 +410,9 @@ def generate_bill_explanation(
         "value_display": f"₹{printed_total:.2f}",
         "badge": "verified",
         "amount": printed_total,
+        "formula_en": f"₹{energy_chg:.2f} (Energy) + ₹{cust_chg:.2f} (Customer) + ₹{duty:.2f} (Duty) - ₹{subsidy:.2f} (Subsidy) + ₹{arrears + adjustments:.2f} (Other) = ₹{grand_total:.2f}",
+        "formula_te": f"₹{energy_chg:.2f} (వాడకం) + ₹{cust_chg:.2f} (కస్టమర్) + ₹{duty:.2f} (సుంకం) - ₹{subsidy:.2f} (రాయితీ) + ₹{arrears + adjustments:.2f} (ఇతర) = ₹{grand_total:.2f}",
+        "region": _get_region("total_amount_payable") or {"x": 48, "y": 78, "w": 46, "h": 9},
         "explanation_te": calc_result.get("explanation_note_te", ""),
         "explanation_en": calc_result.get("explanation_note_en", ""),
         "match_status": match_status

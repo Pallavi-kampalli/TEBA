@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { CalendarDays, AlertCircle, HelpCircle, Sparkles, TrendingUp, Zap } from 'lucide-react';
 import { GruhaJyothiCard } from './GruhaJyothiCard';
+import { WhatIfSimulator } from './WhatIfSimulator';
+import { SavingsGoal } from './SavingsGoal';
 
 export function NextMonthScreen({ lang, t, historyLength = 3 }) {
   const [forecastData, setForecastData] = useState(null);
@@ -191,6 +193,20 @@ export function NextMonthScreen({ lang, t, historyLength = 3 }) {
                 t={t}
                 isVerified={true}
               />
+            </div>
+
+            {/* Savings Goal: Set target bill & daily unit budget */}
+            <div style={{ marginTop: '1.5rem' }}>
+              <SavingsGoal
+                lang={lang}
+                t={t}
+                currentDailyUnits={forecastData?.assumptions?.mean_daily_units || 4.7}
+              />
+            </div>
+
+            {/* What-If Simulator: Sliders for fan, AC, and other appliances */}
+            <div style={{ marginTop: '1.5rem' }}>
+              <WhatIfSimulator lang={lang} t={t} />
             </div>
 
           </div>

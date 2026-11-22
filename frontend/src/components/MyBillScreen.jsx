@@ -1,15 +1,26 @@
 import React, { useState, useRef } from 'react';
 import { 
   Zap, Calendar, Clock, Volume2, Pause, Play, RotateCcw, 
-  ChevronDown, ChevronUp, Image as ImageIcon, ArrowRight, HelpCircle, Info
+  ChevronDown, ChevronUp, Image as ImageIcon, ArrowRight, HelpCircle, Info, Calculator
 } from 'lucide-react';
 import { GruhaJyothiCard } from './GruhaJyothiCard';
+import { ShowYourWorking } from './ShowYourWorking';
 
 export function MyBillScreen({ lang, t, billData, onNavigateToHistory }) {
-  const [showOriginalImage, setShowOriginalImage] = useState(false);
+  const [showOriginalImage, setShowOriginalImage] = useState(true);
+  const [activeWorkingField, setActiveWorkingField] = useState('energy_charges');
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [expandedCharges, setExpandedCharges] = useState({});
   const utteranceRef = useRef(null);
+  const workingSectionRef = useRef(null);
+
+  const handleTapNumber = (fieldKey) => {
+    setActiveWorkingField(fieldKey);
+    setShowOriginalImage(true);
+    if (workingSectionRef.current) {
+      workingSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   if (!billData || !billData.calculation) {
     return (
@@ -94,7 +105,12 @@ export function MyBillScreen({ lang, t, billData, onNavigateToHistory }) {
         <div className="hero-amount-title">
           {t.yourElectricityBill}
         </div>
-        <div className="hero-amount-number">
+        <div 
+          className="hero-amount-number tappable-bill-number"
+          onClick={() => handleTapNumber('total_amount_payable')}
+          title={t.tapToSeeWorking}
+          style={{ cursor: 'pointer' }}
+        >
           ₹{totalAmount.toFixed(0)}
         </div>
         <div style={{ marginBottom: '0.6rem' }}>
@@ -103,8 +119,16 @@ export function MyBillScreen({ lang, t, billData, onNavigateToHistory }) {
             <span>{t.youNeedToPayBy}: {displayDueDate}</span>
           </span>
         </div>
-        <div style={{ fontSize: '1.05rem', color: '#ccfbf1', fontWeight: 600 }}>
+        <div 
+          className="tappable-bill-units"
+          onClick={() => handleTapNumber('units_consumed')}
+          title={t.tapToSeeWorking}
+          style={{ fontSize: '1.05rem', color: '#ccfbf1', fontWeight: 600, cursor: 'pointer' }}
+        >
           {t.youConsumedUnitsPrefix} <strong>{units.toFixed(0)}</strong> {t.youConsumedUnitsSuffix}
+          <span style={{ fontSize: '0.75rem', opacity: 0.9, marginLeft: '8px', background: 'rgba(255,255,255,0.2)', padding: '2px 8px', borderRadius: '10px' }}>
+            🔍 {t.tapToSeeWorking}
+          </span>
         </div>
       </div>
 
@@ -187,17 +211,33 @@ export function MyBillScreen({ lang, t, billData, onNavigateToHistory }) {
                 <p className="charge-row-explanation">{t.energyChargesDesc}</p>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <div className="charge-row-amount">
+                <div 
+                  className="charge-row-amount tappable-bill-number"
+                  onClick={() => handleTapNumber('energy_charges')}
+                  title={t.tapToSeeWorking}
+                  style={{ cursor: 'pointer' }}
+                >
                   ₹{(comp.energy_charges || 0).toFixed(2)}
                 </div>
-                <button
-                  onClick={() => toggleExplainCharge('energy')}
-                  className="explain-badge-btn"
-                  aria-label={t.explainThisChargeBtn}
-                >
-                  <HelpCircle size={14} />
-                  <span>{expandedCharges['energy'] ? t.hideExplanationBtn : t.explainThisChargeBtn}</span>
-                </button>
+                <div style={{ display: 'flex', gap: '4px', justifyContent: 'flex-end', marginTop: '2px' }}>
+                  <button
+                    onClick={() => handleTapNumber('energy_charges')}
+                    className="explain-badge-btn"
+                    style={{ background: '#FFF7F5', borderColor: '#FF4D30', color: '#FF4D30' }}
+                    title={t.tapToSeeWorking}
+                  >
+                    <Calculator size={13} />
+                    <span>{t.formulaLabel || 'Formula'}</span>
+                  </button>
+                  <button
+                    onClick={() => toggleExplainCharge('energy')}
+                    className="explain-badge-btn"
+                    aria-label={t.explainThisChargeBtn}
+                  >
+                    <HelpCircle size={14} />
+                    <span>{expandedCharges['energy'] ? t.hideExplanationBtn : t.explainThisChargeBtn}</span>
+                  </button>
+                </div>
               </div>
             </div>
             {expandedCharges['energy'] && (
@@ -221,17 +261,33 @@ export function MyBillScreen({ lang, t, billData, onNavigateToHistory }) {
                 <p className="charge-row-explanation">{t.customerChargesDesc}</p>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <div className="charge-row-amount">
+                <div 
+                  className="charge-row-amount tappable-bill-number"
+                  onClick={() => handleTapNumber('customer_charges')}
+                  title={t.tapToSeeWorking}
+                  style={{ cursor: 'pointer' }}
+                >
                   ₹{(comp.customer_charges || 0).toFixed(2)}
                 </div>
-                <button
-                  onClick={() => toggleExplainCharge('customer')}
-                  className="explain-badge-btn"
-                  aria-label={t.explainThisChargeBtn}
-                >
-                  <HelpCircle size={14} />
-                  <span>{expandedCharges['customer'] ? t.hideExplanationBtn : t.explainThisChargeBtn}</span>
-                </button>
+                <div style={{ display: 'flex', gap: '4px', justifyContent: 'flex-end', marginTop: '2px' }}>
+                  <button
+                    onClick={() => handleTapNumber('customer_charges')}
+                    className="explain-badge-btn"
+                    style={{ background: '#FFF7F5', borderColor: '#FF4D30', color: '#FF4D30' }}
+                    title={t.tapToSeeWorking}
+                  >
+                    <Calculator size={13} />
+                    <span>{t.formulaLabel || 'Formula'}</span>
+                  </button>
+                  <button
+                    onClick={() => toggleExplainCharge('customer')}
+                    className="explain-badge-btn"
+                    aria-label={t.explainThisChargeBtn}
+                  >
+                    <HelpCircle size={14} />
+                    <span>{expandedCharges['customer'] ? t.hideExplanationBtn : t.explainThisChargeBtn}</span>
+                  </button>
+                </div>
               </div>
             </div>
             {expandedCharges['customer'] && (
@@ -255,17 +311,33 @@ export function MyBillScreen({ lang, t, billData, onNavigateToHistory }) {
                 <p className="charge-row-explanation">{t.electricityDutyDesc}</p>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <div className="charge-row-amount">
+                <div 
+                  className="charge-row-amount tappable-bill-number"
+                  onClick={() => handleTapNumber('electricity_duty')}
+                  title={t.tapToSeeWorking}
+                  style={{ cursor: 'pointer' }}
+                >
                   ₹{(comp.electricity_duty || 0).toFixed(2)}
                 </div>
-                <button
-                  onClick={() => toggleExplainCharge('duty')}
-                  className="explain-badge-btn"
-                  aria-label={t.explainThisChargeBtn}
-                >
-                  <HelpCircle size={14} />
-                  <span>{expandedCharges['duty'] ? t.hideExplanationBtn : t.explainThisChargeBtn}</span>
-                </button>
+                <div style={{ display: 'flex', gap: '4px', justifyContent: 'flex-end', marginTop: '2px' }}>
+                  <button
+                    onClick={() => handleTapNumber('electricity_duty')}
+                    className="explain-badge-btn"
+                    style={{ background: '#FFF7F5', borderColor: '#FF4D30', color: '#FF4D30' }}
+                    title={t.tapToSeeWorking}
+                  >
+                    <Calculator size={13} />
+                    <span>{t.formulaLabel || 'Formula'}</span>
+                  </button>
+                  <button
+                    onClick={() => toggleExplainCharge('duty')}
+                    className="explain-badge-btn"
+                    aria-label={t.explainThisChargeBtn}
+                  >
+                    <HelpCircle size={14} />
+                    <span>{expandedCharges['duty'] ? t.hideExplanationBtn : t.explainThisChargeBtn}</span>
+                  </button>
+                </div>
               </div>
             </div>
             {expandedCharges['duty'] && (
@@ -389,35 +461,16 @@ export function MyBillScreen({ lang, t, billData, onNavigateToHistory }) {
         </button>
       </div>
 
-      {/* 5. Collapsible: View Original Bill Photo */}
-      <div className="friendly-card" style={{ padding: '1rem' }}>
-        <button
-          onClick={() => setShowOriginalImage(!showOriginalImage)}
-          style={{
-            width: '100%', background: 'none', border: 'none', display: 'flex',
-            alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer',
-            fontWeight: 700, fontSize: '0.95rem', color: '#132a24'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <ImageIcon size={20} color="#0f766e" />
-            <span>{showOriginalImage ? t.hideBillImage : t.showBillImage}</span>
-          </div>
-          {showOriginalImage ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
-        </button>
-
-        {showOriginalImage && (
-          <div style={{ marginTop: '1rem', textAlign: 'center' }}>
-            <img
-              src={sample_id ? `/api/samples/${sample_id}/image` : '/api/samples/tgspdcl_standard_142/image'}
-              alt="Original Electricity Bill"
-              style={{ width: '100%', maxWidth: '500px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
-            />
-            <p style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '0.5rem' }}>
-              {t.billImageHint}
-            </p>
-          </div>
-        )}
+      {/* 5. Show Your Working: Tap any number to see location & formula on Bill Image */}
+      <div ref={workingSectionRef} style={{ marginTop: '1.25rem' }}>
+        <ShowYourWorking
+          lang={lang}
+          t={t}
+          sampleId={sample_id || 'tgspdcl_standard_142'}
+          items={explanation?.items || []}
+          activeFieldKey={activeWorkingField}
+          onSelectFieldKey={(key) => setActiveWorkingField(key)}
+        />
       </div>
     </div>
   );

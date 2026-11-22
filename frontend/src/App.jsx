@@ -9,6 +9,7 @@ import { SettingsScreen } from './components/SettingsScreen';
 import { SettingsModal } from './components/SettingsModal';
 import { AdminConsole } from './components/AdminConsole';
 import { ExtractedFieldVerification } from './components/ExtractedFieldVerification';
+import { ChatBot } from './components/ChatBot';
 import { 
   Home, Receipt, History, CalendarDays, Zap, Camera, AlertTriangle, CheckCircle2, ArrowRight
 } from 'lucide-react';
@@ -464,6 +465,7 @@ export default function App() {
                 consumptionHistory={consumptionHistory}
                 forecastData={forecastData}
                 savedAppliances={savedAppliances}
+                onSaveAppliances={handleSaveAppliances}
                 onNavigateToSettings={() => {
                   setUploadState('idle');
                   setActiveTab('settings');
@@ -512,6 +514,8 @@ export default function App() {
               <BillHistoryScreen
                 lang={lang}
                 t={t}
+                currentBillData={currentBillData}
+                consumptionHistory={consumptionHistory}
                 onSelectBill={(sampleId) => {
                   loadBillById(sampleId);
                   setActiveTab('mybill');
@@ -545,6 +549,14 @@ export default function App() {
         onClose={() => setIsAdminOpen(false)}
         lang={lang}
         t={t}
+      />
+
+      {/* Floating Bilingual Telugu & English Voice Assistant & Chatbot */}
+      <ChatBot
+        lang={lang}
+        t={t}
+        currentBillData={currentBillData}
+        consumptionHistory={consumptionHistory}
       />
 
       {/* Gentle Footer with complete bilingual translation */}

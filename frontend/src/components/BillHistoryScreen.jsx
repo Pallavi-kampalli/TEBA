@@ -1,8 +1,9 @@
 import React from 'react';
 import { Calendar, ArrowRight } from 'lucide-react';
 import { BillComparisonCard } from './BillComparisonCard';
+import { SeasonalBaseline } from './SeasonalBaseline';
 
-export function BillHistoryScreen({ lang, t, onSelectBill }) {
+export function BillHistoryScreen({ lang, t, onSelectBill, currentBillData, consumptionHistory }) {
   // Simple past bills list with full i18n support
   const historyBills = [
     {
@@ -56,7 +57,23 @@ export function BillHistoryScreen({ lang, t, onSelectBill }) {
         />
       </div>
 
-      {/* 2. Past Bills Record List */}
+      {/* 2. Seasonal Baseline Comparison (Same Month Last Year) */}
+      <div style={{ marginBottom: '1.25rem' }}>
+        <SeasonalBaseline
+          lang={lang}
+          t={t}
+          currentBill={currentBillData || {
+            month: 'October 2026',
+            units: 142,
+            days: 30,
+            total: 640,
+            bill_date: '2026-10-15'
+          }}
+          history={consumptionHistory || []}
+        />
+      </div>
+
+      {/* 3. Past Bills Record List */}
       <div className="friendly-card" style={{ padding: '1.4rem' }}>
         <h2 className="card-title-simple">
           <Calendar size={24} color="#0f766e" />

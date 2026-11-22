@@ -429,7 +429,64 @@ export const I18N = {
 
     // Toast / Alerts
     dataPurgedSuccess: "మీ బిల్లుల డేటా పూర్తిగా తొలగించబడింది.",
-    fileTooLarge: "ఫైల్ పరిమాణం చాలా పెద్దదిగా ఉంది (గరిష్ట పరిమితి: 15 MB). దయచేసి చిన్న ఫైల్ ఎంచుకోండి."
+    fileTooLarge: "ఫైల్ పరిమాణం చాలా పెద్దదిగా ఉంది (గరిష్ట పరిమితి: 15 MB). దయచేసి చిన్న ఫైల్ ఎంచుకోండి.",
+
+    // What-If Simulator (Appliance Sliders)
+    whatIfSimTitle: "ఒకవేళ... వాడకం మారిస్తే? (What-If Simulator)",
+    whatIfSimDesc: "ప్రతి పరికరం రోజుకు ఎన్ని గంటలు వాడతారో స్లైడర్లతో సర్దుబాటు చేయండి. మీ అంచనా నెలవారీ బిల్లు వెంటనే తెలుసుకోండి.",
+    whatIfTotalUnits: "మొత్తం యూనిట్లు",
+    whatIfEstBill: "అంచనా బిల్లు",
+    whatIfGruhaApplied: "✅ గృహజ్యోతి ఉచిత విద్యుత్ రాయితీ వర్తిస్తుంది",
+    whatIfSlabWarning: "⚠️ 200 యూనిట్లు దాటింది — ఎక్కువ స్లాబ్ రేట్లు వర్తిస్తాయి",
+    whatIfReset: "రీసెట్",
+    whatIfBreakdownTitle: "ఏ పరికరం ఎంత వాడుతోంది?",
+    whatIfDisclaimer: "గమనిక: ఇది సాధారణ వాటేజీల ఆధారంగా వేసిన సహాయక అంచనా మాత్రమే. వాస్తవ బిల్లు మీటర్ రీడింగ్ ఆధారంగా ఉంటుంది.",
+    whatIfAppliances: {
+      fan: "ఫ్యాన్ / సీలింగ్ ఫ్యాన్",
+      lights: "లైట్లు (LED బల్బులు)",
+    },
+
+    // Seasonal Baseline Comparison
+    seasonalTitle: "సీజనల్ బేస్‌లైన్ (గతేడాది ఇదే నెలతో పోలిక)",
+    seasonalDesc: "ఈ నెలను గతేడాది ఇదే నెలతో పోల్చి చూడండి. వేసవి, వర్షాకాలం లేదా శీతాకాల వాతావరణం మీ విద్యుత్ వాడకంపై ఎలా ప్రభావం చూపిందో తెలుసుకోండి.",
+    seasonalLastYear: "గతేడాది",
+    seasonalThisYear: "ప్రస్తుత సంవత్సరం",
+    seasonalNoHistoryTitle: "గతేడాది ఇదే నెల రికార్డు అందుబాటులో లేదు",
+    seasonalEnableSampleBtn: "నమూనా 2025 బేస్‌లైన్‌తో పోల్చి చూడండి",
+    seasonalSimulatedNotice: "గమనిక: ఇది నమూనా పోలిక ప్రదర్శన కోసం సిద్ధం చేసిన బేస్‌లైన్.",
+
+    // Savings Goal
+    savingsGoalTitle: "విద్యుత్ పొదుపు లక్ష్యం (Savings Goal)",
+    savingsGoalBadge: "రోజువారీ యూనిట్ బడ్జెట్",
+    savingsGoalDesc: "మీరు కోరుకున్న నెలవారీ బిల్లు మొత్తాన్ని నిర్ణయించుకోండి. ఆ బిల్లును చేరుకోవడానికి రోజుకు ఎన్ని యూనిట్లు వాడాలో మేము లెక్కిస్తాం.",
+    savingsTargetLabel: "మీ లక్ష్య బిల్లు మొత్తం (రూపాయల్లో):",
+    savingsDailyBudgetLabel: "మీ రోజువారీ యూనిట్ బడ్జెట్",
+    savingsCurrentDaily: "ప్రస్తుత రోజువారీ సగటు",
+    savingsTargetDaily: "లక్ష్య బడ్జెట్",
+    savingsReductionRequired: "వాడకం తగ్గించుకోవలసిన మొత్తం",
+    savingsTip: "రోజూ AC వాడకాన్ని 1 గంట తగ్గించడం లేదా గీజర్‌ను వేడెక్కిన వెంటనే ఆపడం ద్వారా ఈ బడ్జెట్‌ను సులభంగా చేరుకోవచ్చు.",
+    savingsOnTrackTitle: "అద్భుతం! మీరు ఇప్పటికే లక్ష్యం పరిధిలోనే ఉన్నారు.",
+    savingsOnTrackDesc: "మీ ప్రస్తుత రోజువారీ వినియోగం మీరు ఎంచుకున్న బడ్జెట్ పరిమితి లోపలే ఉంది. ఇలాగే కొనసాగించండి!",
+    savingsUnachievableTitle: "ఈ మొత్తం చేరుకోవడం సాధ్యం కాదు",
+
+    // Appliance Estimator (Checklist of unit drivers)
+    estimatorTitle: "విద్యుత్ వాడకం పరికరాల సూచీ (Appliance Estimator)",
+    estimatorBadge: "యూనిట్లు ఏవి ఎక్కువ వాడుతున్నాయి?",
+    estimatorDesc: "మీ ఇంట్లో ఉన్న పరికరాలను టిక్ చేయండి. మీ కరెంట్ బిల్లులో ఏ పరికరం ఎక్కువ యూనిట్లను ఖర్చు చేస్తుందో ర్యాంకింగ్ చూడండి.",
+    estimatorLevelLabel: "సాధారణ వినియోగ స్థాయి",
+    estimatorTopDriverTag: "ప్రధాన వాడకం",
+    estimatorRankedTitle: "మీ ఇంట్లో అత్యధిక యూనిట్లు తీసుకునే పరికరాలు",
+    estimatorInsightText: "ఎయిర్ కండీషనర్ (1500W), వాటర్ హీటర్ (2000W) వంటి అధిక వాటేజ్ ఉన్న పరికరాలు కొద్ది గంటలు వాడినా కూడా బిల్లులో అత్యధిక యూనిట్లకు ప్రధాన కారణమవుతాయి.",
+
+    // Show Your Working (Tap-to-explain with bill image highlighting)
+    showWorkingTitle: "లెక్కల సూత్రాలు & బిల్లులో స్థానం (Show Your Working)",
+    showWorkingBadge: "ఏ సంఖ్య ఎలా లెక్కించారో చూడండి",
+    showWorkingDesc: "బిల్లులోని ఏ సంఖ్యనైనా తాకండి (ట్యాప్ చేయండి). అది అసలు బిల్లు కాపీలో ఎక్కడ ముద్రించబడిందో మరియు దాని వెనుక ఉన్న అధికారిక సూత్రం ఏమిటో ఇక్కడ చూడవచ్చు.",
+    showWorkingImageHint: "ఎరుపు రంగు బాక్స్ బిల్లు కాపీలో ఆ సంఖ్య ముద్రించబడిన స్థానాన్ని సూచిస్తుంది.",
+    formulaLabel: "గణిత సూత్రం (Formula)",
+    slabsBreakdownTitle: "స్లాబ్ వారీ లెక్కలు",
+    tgercOfficialTariffRule: "TGERC అధికారిక టారిఫ్ నిబంధనలకు అనుగుణంగా లెక్కించబడింది",
+    tapToSeeWorking: "సూత్రం & బిల్లు స్థానం చూడండి",
   },
 
   en: {
@@ -856,6 +913,63 @@ export const I18N = {
 
     // Toast / Alerts
     dataPurgedSuccess: "All bill records have been successfully deleted.",
-    fileTooLarge: "File size is too large (maximum limit: 15 MB). Please choose a smaller file."
+    fileTooLarge: "File size is too large (maximum limit: 15 MB). Please choose a smaller file.",
+
+    // What-If Simulator (Appliance Sliders)
+    whatIfSimTitle: "What-If Simulator: Appliance Usage",
+    whatIfSimDesc: "Adjust daily running hours for appliances using the sliders below to see indicative changes to your monthly bill in real-time.",
+    whatIfTotalUnits: "Total Units",
+    whatIfEstBill: "Estimated Bill",
+    whatIfGruhaApplied: "✅ Gruha Jyothi zero-bill subsidy applies",
+    whatIfSlabWarning: "⚠️ Over 200 units — higher tariff slabs apply",
+    whatIfReset: "Reset to Defaults",
+    whatIfBreakdownTitle: "Estimated Consumption by Appliance",
+    whatIfDisclaimer: "Indicative only: Uses official TGERC slab tariff calculation engine. Actual bill is determined by meter readings.",
+    whatIfAppliances: {
+      fan: "Ceiling Fan",
+      lights: "LED Lights / Bulbs",
+    },
+
+    // Seasonal Baseline Comparison
+    seasonalTitle: "Seasonal Baseline: Same Month Last Year",
+    seasonalDesc: "Compare this month with the exact same month last year. See how weather patterns across seasons (summer, monsoon, winter) affect your household energy.",
+    seasonalLastYear: "Last Year",
+    seasonalThisYear: "This Year",
+    seasonalNoHistoryTitle: "No record found for same month last year",
+    seasonalEnableSampleBtn: "Compare with Sample 2025 Baseline",
+    seasonalSimulatedNotice: "Notice: Demonstrating with a realistic historical baseline.",
+
+    // Savings Goal
+    savingsGoalTitle: "Savings Goal: Target Bill Budget",
+    savingsGoalBadge: "Daily Unit Budget",
+    savingsGoalDesc: "Set a target electricity bill amount in rupees. The calculator computes the exact daily unit budget you need to stay under to achieve it.",
+    savingsTargetLabel: "Your Target Monthly Bill (in Rupees):",
+    savingsDailyBudgetLabel: "Daily Unit Budget",
+    savingsCurrentDaily: "Current Daily Average",
+    savingsTargetDaily: "Target Daily Budget",
+    savingsReductionRequired: "Daily Reduction Needed",
+    savingsTip: "Reducing AC runtime by 1 hour daily or switching off water heaters promptly easily covers this unit deficit.",
+    savingsOnTrackTitle: "Great work! You are currently on track.",
+    savingsOnTrackDesc: "Your recorded daily consumption is already within this target budget limit. Keep up your energy-saving habits!",
+    savingsUnachievableTitle: "Target Amount Is Below Minimum Fixed Charges",
+
+    // Appliance Estimator (Checklist of unit drivers)
+    estimatorTitle: "Appliance Estimator: Major Unit Drivers",
+    estimatorBadge: "Which appliances drive the most units?",
+    estimatorDesc: "Quick checklist of your household appliances. Estimates and ranks which appliances drive the majority of your monthly units.",
+    estimatorLevelLabel: "Household usage intensity",
+    estimatorTopDriverTag: "Top Driver",
+    estimatorRankedTitle: "Ranked Appliance Consumption Drivers",
+    estimatorInsightText: "High-wattage appliances such as Air Conditioners (1500W) and Water Heaters (2000W) account for the vast majority of your monthly units even with moderate daily running hours.",
+
+    // Show Your Working (Tap-to-explain with bill image highlighting)
+    showWorkingTitle: "Show Your Working: Formulas & Locations",
+    showWorkingBadge: "Tap any number to see formula & location",
+    showWorkingDesc: "Tap any number in your bill to see where it appears on the printed electricity bill and the exact statutory formula behind it.",
+    showWorkingImageHint: "The red highlight box marks the exact printed position on the bill.",
+    formulaLabel: "Statutory Formula",
+    slabsBreakdownTitle: "Tier-by-Tier Slab Calculations",
+    tgercOfficialTariffRule: "Strictly computed according to official TGERC Tariff Orders",
+    tapToSeeWorking: "Show Formula & Location",
   }
 };

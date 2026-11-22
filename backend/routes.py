@@ -15,6 +15,11 @@ from backend.tariff_engine import validate_and_recompute_bill
 from backend.explanation_engine import generate_bill_explanation
 from backend.variance_engine import decompose_bill_variance
 from backend.forecast_engine import generate_forecast, simulate_what_if_scenario
+from backend.appliance_simulator import simulate_appliance_scenario, get_appliance_catalog
+from backend.seasonal_engine import compute_seasonal_baseline_comparison
+from backend.savings_goal_engine import compute_savings_goal
+from backend.appliance_estimator_engine import estimate_appliance_drivers
+from backend.chatbot_engine import process_chat_query
 from backend.acceptance_suite import run_all_acceptance_tests
 from backend.config import TARIFF_VERSIONS, GRUHA_JYOTHI_CONFIG, SYSTEM_CONFIG
 
@@ -51,6 +56,42 @@ class WhatIfRequest(BaseModel):
     billing_days: Optional[int] = 30
     tariff_version_id: Optional[str] = None
     gruha_jyothi_enrolled: Optional[bool] = False
+
+
+class ApplianceSimulatorRequest(BaseModel):
+    appliance_hours: Dict[str, float]
+    billing_days: Optional[int] = 30
+    tariff_version_id: Optional[str] = None
+    gruha_jyothi_enrolled: Optional[bool] = False
+
+
+class SeasonalCompareRequest(BaseModel):
+    current_bill: Dict[str, Any]
+    history: List[Dict[str, Any]]
+    use_mock_if_missing: Optional[bool] = False
+
+
+class SavingsGoalRequest(BaseModel):
+    target_bill: float
+    billing_days: Optional[int] = 30
+    current_daily_units: Optional[float] = None
+    tariff_version_id: Optional[str] = None
+    gruha_jyothi_enrolled: Optional[bool] = False
+
+
+class ApplianceEstimatorRequest(BaseModel):
+    selected_appliances: List[str]
+    usage_level: Optional[str] = "medium"
+    custom_hours: Optional[Dict[str, float]] = None
+    target_or_actual_units: Optional[float] = None
+    billing_days: Optional[int] = 30
+
+
+class ChatRequest(BaseModel):
+    message: str
+    lang: Optional[str] = "te"
+    current_bill: Optional[Dict[str, Any]] = None
+    history: Optional[List[Dict[str, Any]]] = None
 
 
 class PrivacyDeleteRequest(BaseModel):
@@ -198,6 +239,59 @@ def compare_bills(req: CompareBillsRequest):
     return decompose_bill_variance(req.earlier_bill, req.current_bill)
 
 
+@router.post("/bill/seasonal-compare")
+def compare_seasonal_baseline(req: SeasonalCompareRequest):
+    """
+    Compare this month with the same month last year when history exists.
+    """
+    return compute_seasonal_baseline_comparison(
+        current_bill=req.current_bill,
+        history=req.history,
+        use_mock_if_missing=bool(req.use_mock_if_missing)
+    )
+
+
+@router.post("/bill/savings-goal")
+def calculate_savings_goal(req: SavingsGoalRequest):
+    """
+    Savings goal: calculates daily unit budget to hit a target bill amount.
+    """
+    return compute_savings_goal(
+        target_bill=req.target_bill,
+        billing_days=req.billing_days or 30,
+        current_daily_units=req.current_daily_units,
+        tariff_version_id=req.tariff_version_id,
+        gruha_jyothi_enrolled=bool(req.gruha_jyothi_enrolled)
+    )
+
+
+@router.post("/bill/appliance-estimate")
+def get_appliance_estimates(req: ApplianceEstimatorRequest):
+    """
+    Appliance estimator: quick checklist estimating which appliances drive the most units.
+    """
+    return estimate_appliance_drivers(
+        selected_appliances=req.selected_appliances,
+        usage_level=req.usage_level or "medium",
+        custom_hours=req.custom_hours,
+        target_or_actual_units=req.target_or_actual_units,
+        billing_days=req.billing_days or 30
+    )
+
+
+@router.post("/chat")
+def handle_chat_message(req: ChatRequest):
+    """
+    Telugu & English bilingual voice assistant & chatbot endpoint.
+    """
+    return process_chat_query(
+        query=req.message,
+        lang=req.lang or "te",
+        current_bill=req.current_bill,
+        history=req.history
+    )
+
+
 @router.post("/bill/forecast")
 def forecast_consumption(req: ForecastRequest):
     """
@@ -224,6 +318,28 @@ def simulate_scenario(req: WhatIfRequest):
         tariff_version_id=req.tariff_version_id,
         gruha_jyothi_enrolled=bool(req.gruha_jyothi_enrolled)
     )
+
+
+@router.post("/bill/simulate-appliances")
+def simulate_appliances(req: ApplianceSimulatorRequest):
+    """
+    Appliance-level what-if simulator.
+    Uses the deterministic tariff engine — not LLM.
+    """
+    return simulate_appliance_scenario(
+        appliance_hours=req.appliance_hours,
+        billing_days=req.billing_days or 30,
+        tariff_version_id=req.tariff_version_id,
+        gruha_jyothi_enrolled=bool(req.gruha_jyothi_enrolled),
+    )
+
+
+@router.get("/appliance-catalog")
+def get_appliance_catalog_endpoint():
+    """
+    Returns the full list of supported appliances with wattage and default hours.
+    """
+    return {"appliances": get_appliance_catalog()}
 
 
 @router.get("/tariff/config")
