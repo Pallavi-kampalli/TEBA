@@ -16,14 +16,15 @@ export default function App() {
   const [isTestsOpen, setIsTestsOpen] = useState(false);
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
 
-  // Bill Intake State
-  const [selectedSampleId, setSelectedSampleId] = useState('tgspdcl_standard_142');
-  const [currentUnits, setCurrentUnits] = useState(142);
+  // Bill Intake State: Starts with NO active bill until user uploads or chooses one
+  const [hasActiveBill, setHasActiveBill] = useState(false);
+  const [selectedSampleId, setSelectedSampleId] = useState(null);
+  const [currentUnits, setCurrentUnits] = useState(0);
   const [customImageSrc, setCustomImageSrc] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [currentBillData, setCurrentBillData] = useState(null);
 
-  // Feature 1: Monthly Consumption History (6 billing cycles)
+  // Monthly Consumption History (6 billing cycles)
   const [consumptionHistory, setConsumptionHistory] = useState([
     { id: 'h1', month: 'May 2026', units: 110, days: 30, bill_date: '2026-05-15', total: 490 },
     { id: 'h2', month: 'Jun 2026', units: 125, days: 31, bill_date: '2026-06-15', total: 558 },
@@ -40,11 +41,6 @@ export default function App() {
     localStorage.setItem('teba_lang', lang);
     document.documentElement.lang = lang;
   }, [lang]);
-
-  // Load initial default bill on mount
-  useEffect(() => {
-    loadBillData(selectedSampleId, currentUnits);
-  }, []);
 
   const loadBillData = async (sampleId, units = 142) => {
     setIsProcessing(true);
@@ -85,6 +81,7 @@ export default function App() {
         calculation: calcData.calculation,
         explanation: calcData.explanation
       });
+      setHasActiveBill(true);
     } catch (err) {
       console.error('Failed to load bill data:', err);
     } finally {
@@ -100,12 +97,13 @@ export default function App() {
     else if (sampleId === 'tgnpdcl_standard_180') sampleUnits = 180;
     else if (sampleId === 'tgspdcl_prior_month_120') sampleUnits = 120;
     setCurrentUnits(sampleUnits);
-    loadBillData(sampleId, sampleUnits);
   };
 
   const handleUpdateUnits = (units) => {
     setCurrentUnits(units);
-    loadBillData(selectedSampleId, units);
+    if (hasActiveBill && selectedSampleId) {
+      loadBillData(selectedSampleId, units);
+    }
   };
 
   const handleUploadFile = async (file) => {
@@ -148,6 +146,8 @@ export default function App() {
         calculation: calcData.calculation,
         explanation: calcData.explanation
       });
+      setHasActiveBill(true);
+      setCurrentStep(2);
     } catch (err) {
       console.error('File upload processing failed:', err);
     } finally {
@@ -155,7 +155,18 @@ export default function App() {
     }
   };
 
-  const handleExplainBill = () => {
+  const handleExplainBill = async () => {
+    const targetSample = selectedSampleId || 'tgspdcl_standard_142';
+    const targetUnits = currentUnits || 142;
+    if (!selectedSampleId && !customImageSrc) {
+      setSelectedSampleId(targetSample);
+      setCurrentUnits(targetUnits);
+    }
+
+    if (!hasActiveBill || !currentBillData) {
+      await loadBillData(targetSample, targetUnits);
+    }
+    setHasActiveBill(true);
     setCurrentStep(2);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -221,7 +232,9 @@ export default function App() {
             lang={lang}
             t={t}
             billData={currentBillData}
+            hasActiveBill={hasActiveBill}
             onNavigateToTrace={() => setCurrentStep(3)}
+            onNavigateToScan={() => setCurrentStep(1)}
             selectedSampleId={selectedSampleId}
           />
         )}
@@ -231,6 +244,7 @@ export default function App() {
             lang={lang}
             t={t}
             billData={currentBillData}
+            hasActiveBill={hasActiveBill}
             consumptionHistory={consumptionHistory}
             onNavigateToScan={() => setCurrentStep(1)}
           />
@@ -255,8 +269,8 @@ export default function App() {
       <ChatBot
         lang={lang}
         t={t}
-        currentBillData={currentBillData}
-        consumptionHistory={consumptionHistory}
+        currentBillData={hasActiveBill ? currentBillData : null}
+        consumptionHistory={hasActiveBill ? consumptionHistory : []}
       />
 
       {/* 7. APP BOTTOM FOOTER */}

@@ -1,12 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Volume2, VolumeX, HelpCircle, ArrowRight, Eye, Calculator } from 'lucide-react';
+import { Volume2, VolumeX, HelpCircle, ArrowRight, Eye, Calculator, ArrowLeft, Info } from 'lucide-react';
 import { ShowYourWorking } from './ShowYourWorking';
 
 export function ExplainScreen({
   lang,
   t,
   billData,
+  hasActiveBill = false,
   onNavigateToTrace,
+  onNavigateToScan,
   selectedSampleId
 }) {
   const isTe = lang === 'te';
@@ -18,28 +20,37 @@ export function ExplainScreen({
   const [isPlaying, setIsPlaying] = useState(false);
   const [speechSpeed, setSpeechSpeed] = useState(0.95);
   const [liveTranscript, setLiveTranscript] = useState(
-    isTe 
-      ? 'నమస్కారం! మీ కరెంట్ బిల్లు వివరాలు సులభంగా అర్థం చేసుకుందాం. పైన ఉన్న "వినండి" బటన్ నొక్కండి.'
-      : 'Hello! Let us understand your electricity bill simply. Click the "Listen" button above.'
+    hasActiveBill
+      ? (isTe 
+          ? 'నమస్కారం! మీ కరెంట్ బిల్లు వివరాలు సులభంగా అర్థం చేసుకుందాం. పైన ఉన్న "వినండి" బటన్ నొక్కండి.'
+          : 'Hello! Let us understand your electricity bill simply. Click the "Listen" button above.')
+      : (isTe
+          ? 'మీరు ఇంకా ఎటువంటి బిల్లును స్కాన్ చేయలేదు లేదా అప్‌లోడ్ చేయలేదు. ఛార్జీల వివరాలు చూడటానికి దయచేసి 1వ దశలో మీ బిల్లును అందించండి.'
+          : 'No bill has been scanned or uploaded yet. Please provide a bill in Step 1 to calculate your charges.')
   );
 
   // Show Your Working state
   const [showWorkingItem, setShowWorkingItem] = useState(null);
   const synthRef = useRef(window.speechSynthesis);
 
-  // Extracted values with fallbacks
-  const energyCharges = calculation?.energy_charges_total ?? fields?.energy_charges?.value ?? 558.0;
-  const customerCharges = calculation?.customer_charges ?? fields?.customer_charges?.value ?? 50.0;
-  const electricityDuty = calculation?.electricity_duty ?? fields?.electricity_duty?.value ?? 8.52;
-  const subsidyAmount = calculation?.subsidy_amount ?? calculation?.gruha_jyothi_subsidy ?? 0;
-  const grandTotal = calculation?.grand_computed_total ?? fields?.net_amount?.value ?? 640;
-  const units = fields?.units?.value ?? fields?.units_consumed?.value ?? 142;
-  const billingDays = fields?.billing_days?.value ?? 30;
-  const dueDate = fields?.due_date?.value || '25/10/2026';
-  const discom = fields?.discom?.value || 'TGSPDCL';
+  // When no bill is uploaded or active, all values are strictly 0
+  const energyCharges = hasActiveBill ? (calculation?.energy_charges_total ?? fields?.energy_charges?.value ?? 0) : 0;
+  const customerCharges = hasActiveBill ? (calculation?.customer_charges ?? fields?.customer_charges?.value ?? 0) : 0;
+  const electricityDuty = hasActiveBill ? (calculation?.electricity_duty ?? fields?.electricity_duty?.value ?? 0) : 0;
+  const subsidyAmount = hasActiveBill ? (calculation?.subsidy_amount ?? calculation?.gruha_jyothi_subsidy ?? 0) : 0;
+  const grandTotal = hasActiveBill ? (calculation?.grand_computed_total ?? fields?.net_amount?.value ?? 0) : 0;
+  const units = hasActiveBill ? (fields?.units?.value ?? fields?.units_consumed?.value ?? 0) : 0;
+  const billingDays = hasActiveBill ? (fields?.billing_days?.value ?? 0) : 0;
+  const dueDate = hasActiveBill ? (fields?.due_date?.value || '25/10/2026') : '-';
+  const discom = hasActiveBill ? (fields?.discom?.value || 'TGSPDCL') : '-';
 
   // Build audio narration text
   const getNarrationText = () => {
+    if (!hasActiveBill) {
+      return isTe
+        ? 'మీరు ఇంకా ఎటువంటి బిల్లును స్కాన్ చేయలేదు లేదా అప్‌లోడ్ చేయలేదు. ఛార్జీల వివరాలు చూడటానికి దయచేసి 1వ దశలో మీ విద్యుత్ బిల్లును అందించండి.'
+        : 'You have not scanned or uploaded any bill yet. Please provide your electricity bill in Step 1 to see your charges.';
+    }
     if (isTe) {
       return `నమస్కారం! మీ విద్యుత్ బిల్లు మొత్తం ${grandTotal} రూపాయలు. మీరు ${billingDays} రోజులలో ${units} యూనిట్లు వాడారు. కరెంట్ వాడిన ఖర్చు ${Math.round(energyCharges)} రూపాయలు, మీటర్ సర్వీస్ ఛార్జీ ${Math.round(customerCharges)} రూపాయలు, మరియు విద్యుత్ పన్ను ${Math.round(electricityDuty)} రూపాయలు. చెల్లించవలసిన చివరి తేదీ ${dueDate}.`;
     } else {
@@ -99,9 +110,49 @@ export function ExplainScreen({
           </span>
         </div>
 
-        <p className="bill-meta-subline" style={{ fontSize: '0.92rem', color: 'var(--taupe-grey)', marginBottom: '1.25rem' }}>
+        <p className="bill-meta-subline" style={{ fontSize: '0.92rem', color: 'var(--taupe-grey)', marginBottom: '1rem' }}>
           {units} {isTe ? 'యూనిట్లు' : 'Units'} • {billingDays} {isTe ? 'రోజుల కాలం' : 'Days period'}
         </p>
+
+        {/* FRIENDLY EMPTY STATE BANNER WHEN NO BILL HAS BEEN UPLOADED YET */}
+        {!hasActiveBill && (
+          <div style={{
+            background: 'rgba(213, 196, 161, 0.25)',
+            border: '1.5px dashed var(--sand-tan)',
+            borderRadius: '16px',
+            padding: '0.85rem 1.15rem',
+            marginBottom: '1.25rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '0.85rem'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+              <Info size={20} color="var(--coral-red)" />
+              <span style={{ fontSize: '0.86rem', color: '#181816', fontWeight: 600 }}>
+                {isTe
+                  ? 'ఇంకా ఎటువంటి బిల్లు అప్‌లోడ్ చేయలేదు. అన్ని ఛార్జీల విలువలు 0 గా ఉన్నాయి.'
+                  : 'No bill uploaded yet. All charge values are set to 0.'}
+              </span>
+            </div>
+            <button
+              onClick={onNavigateToScan}
+              style={{
+                background: 'var(--coral-red)',
+                color: '#FFFFFF',
+                border: 'none',
+                borderRadius: '999px',
+                padding: '0.45rem 1rem',
+                fontSize: '0.8rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap'
+              }}
+            >
+              {isTe ? '01 స్కాన్ చేయండి' : 'Go to Step 01'}
+            </button>
+          </div>
+        )}
 
         {/* 2-COLUMN DESKTOP RESPONSIVE GRID */}
         <div className="screen2-desktop-grid">
@@ -111,19 +162,25 @@ export function ExplainScreen({
               {/* Charge 1: Energy charges */}
               <div className="charge-item-block">
                 <div className="charge-item-header" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                  <span className="charge-name" style={{ fontWeight: 700, fontSize: '0.92rem' }}>
+                  <span className="charge-name" style={{ fontWeight: 700, fontSize: '0.92rem', color: '#181816' }}>
                     {isTe ? 'కరెంట్ వాడిన ఖర్చు' : 'Energy Charges'}
                   </span>
                 </div>
                 <div className="charge-bar-and-btn-row" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                  <div className="charge-tan-bar" style={{ flex: 1, background: 'var(--sand-tan)', padding: '0.55rem 0.85rem', borderRadius: '10px', display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
+                  <div className="charge-tan-bar" style={{ flex: 1, background: 'var(--sand-tan)', padding: '0.55rem 0.85rem', borderRadius: '10px', display: 'flex', justifyContent: 'space-between', fontWeight: 700, color: '#181816' }}>
                     <span>₹{energyCharges.toFixed(2)}</span>
-                    <small style={{ opacity: 0.75, fontWeight: 500 }}>{units} U</small>
+                    <small style={{ opacity: 0.75, fontWeight: 600 }}>{units} U</small>
                   </div>
                   <button
                     className="coral-question-btn"
-                    title={isTe ? 'ఈ ఛార్జీ లెక్క మరియు ఫార్ములా చూడండి' : 'Show working and formula'}
-                    onClick={() => setShowWorkingItem('energy_charges')}
+                    title={hasActiveBill ? (isTe ? 'ఈ ఛార్జీ లెక్క మరియు ఫార్ములా చూడండి' : 'Show working and formula') : (isTe ? 'ముందుగా బిల్లును స్కాన్ చేయండి' : 'Scan a bill first')}
+                    onClick={() => {
+                      if (!hasActiveBill) {
+                        alert(isTe ? 'దయచేసి ముందుగా 1వ దశలో బిల్లును స్కాన్ చేయండి.' : 'Please scan or select a bill in Step 1 first.');
+                        return;
+                      }
+                      setShowWorkingItem('energy_charges');
+                    }}
                     style={{ width: '34px', height: '34px', borderRadius: '50%', background: 'var(--coral-red)', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 800, fontSize: '0.9rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                   >
                     fx
@@ -134,19 +191,25 @@ export function ExplainScreen({
               {/* Charge 2: Fixed charges */}
               <div className="charge-item-block" style={{ marginTop: '0.75rem' }}>
                 <div className="charge-item-header" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                  <span className="charge-name" style={{ fontWeight: 700, fontSize: '0.92rem' }}>
+                  <span className="charge-name" style={{ fontWeight: 700, fontSize: '0.92rem', color: '#181816' }}>
                     {isTe ? 'మీటర్ సర్వీస్ ఛార్జీ' : 'Fixed / Customer Charges'}
                   </span>
                 </div>
                 <div className="charge-bar-and-btn-row" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                  <div className="charge-tan-bar" style={{ flex: 1, background: 'var(--sand-tan)', padding: '0.55rem 0.85rem', borderRadius: '10px', display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
+                  <div className="charge-tan-bar" style={{ flex: 1, background: 'var(--sand-tan)', padding: '0.55rem 0.85rem', borderRadius: '10px', display: 'flex', justifyContent: 'space-between', fontWeight: 700, color: '#181816' }}>
                     <span>₹{customerCharges.toFixed(2)}</span>
-                    <small style={{ opacity: 0.75, fontWeight: 500 }}>{isTe ? 'స్థిర ఫీజు' : 'Standard'}</small>
+                    <small style={{ opacity: 0.75, fontWeight: 600 }}>{hasActiveBill ? (isTe ? 'స్థిర ఫీజు' : 'Standard') : '-'}</small>
                   </div>
                   <button
                     className="coral-question-btn"
-                    title={isTe ? 'ఈ ఛార్జీ లెక్క మరియు ఫార్ములా చూడండి' : 'Show working and formula'}
-                    onClick={() => setShowWorkingItem('customer_charges')}
+                    title={hasActiveBill ? (isTe ? 'ఈ ఛార్జీ లెక్క మరియు ఫార్ములా చూడండి' : 'Show working and formula') : (isTe ? 'ముందుగా బిల్లును స్కాన్ చేయండి' : 'Scan a bill first')}
+                    onClick={() => {
+                      if (!hasActiveBill) {
+                        alert(isTe ? 'దయచేసి ముందుగా 1వ దశలో బిల్లును స్కాన్ చేయండి.' : 'Please scan or select a bill in Step 1 first.');
+                        return;
+                      }
+                      setShowWorkingItem('customer_charges');
+                    }}
                     style={{ width: '34px', height: '34px', borderRadius: '50%', background: 'var(--coral-red)', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 800, fontSize: '0.9rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                   >
                     fx
@@ -157,19 +220,25 @@ export function ExplainScreen({
               {/* Charge 3: Electricity Duty */}
               <div className="charge-item-block" style={{ marginTop: '0.75rem' }}>
                 <div className="charge-item-header" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                  <span className="charge-name" style={{ fontWeight: 700, fontSize: '0.92rem' }}>
+                  <span className="charge-name" style={{ fontWeight: 700, fontSize: '0.92rem', color: '#181816' }}>
                     {isTe ? 'ప్రభుత్వ విద్యుత్ పన్ను' : 'State Electricity Duty'}
                   </span>
                 </div>
                 <div className="charge-bar-and-btn-row" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                  <div className="charge-tan-bar" style={{ flex: 1, background: 'var(--sand-tan)', padding: '0.55rem 0.85rem', borderRadius: '10px', display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
+                  <div className="charge-tan-bar" style={{ flex: 1, background: 'var(--sand-tan)', padding: '0.55rem 0.85rem', borderRadius: '10px', display: 'flex', justifyContent: 'space-between', fontWeight: 700, color: '#181816' }}>
                     <span>₹{electricityDuty.toFixed(2)}</span>
-                    <small style={{ opacity: 0.75, fontWeight: 500 }}>@ ₹0.06/U</small>
+                    <small style={{ opacity: 0.75, fontWeight: 600 }}>@ ₹0.06/U</small>
                   </div>
                   <button
                     className="coral-question-btn"
-                    title={isTe ? 'ఈ ఛార్జీ లెక్క మరియు ఫార్ములా చూడండి' : 'Show working and formula'}
-                    onClick={() => setShowWorkingItem('electricity_duty')}
+                    title={hasActiveBill ? (isTe ? 'ఈ ఛార్జీ లెక్క మరియు ఫార్ములా చూడండి' : 'Show working and formula') : (isTe ? 'ముందుగా బిల్లును స్కాన్ చేయండి' : 'Scan a bill first')}
+                    onClick={() => {
+                      if (!hasActiveBill) {
+                        alert(isTe ? 'దయచేసి ముందుగా 1వ దశలో బిల్లును స్కాన్ చేయండి.' : 'Please scan or select a bill in Step 1 first.');
+                        return;
+                      }
+                      setShowWorkingItem('electricity_duty');
+                    }}
                     style={{ width: '34px', height: '34px', borderRadius: '50%', background: 'var(--coral-red)', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 800, fontSize: '0.9rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                   >
                     fx
@@ -212,7 +281,13 @@ export function ExplainScreen({
               </span>
               <div
                 className="total-black-pill-box"
-                onClick={() => setShowWorkingItem('total')}
+                onClick={() => {
+                  if (!hasActiveBill) {
+                    alert(isTe ? 'దయచేసి ముందుగా 1వ దశలో బిల్లును స్కాన్ చేయండి.' : 'Please scan or select a bill in Step 1 first.');
+                    return;
+                  }
+                  setShowWorkingItem('total');
+                }}
                 title={isTe ? 'మొత్తం లెక్కను సరిచూడండి' : 'Show working formula'}
                 style={{
                   background: '#181816',
@@ -237,7 +312,13 @@ export function ExplainScreen({
 
             {/* Tap to Show Working Button */}
             <button
-              onClick={() => setShowWorkingItem('energy_charges')}
+              onClick={() => {
+                if (!hasActiveBill) {
+                  alert(isTe ? 'దయచేసి ముందుగా 1వ దశలో బిల్లును స్కాన్ చేయండి.' : 'Please scan or select a bill in Step 1 first.');
+                  return;
+                }
+                setShowWorkingItem('energy_charges');
+              }}
               style={{
                 marginTop: '1rem',
                 background: 'none',
@@ -306,7 +387,8 @@ export function ExplainScreen({
                   borderRadius: '8px',
                   padding: '2px 8px',
                   fontSize: '0.8rem',
-                  fontWeight: 600
+                  fontWeight: 600,
+                  color: '#181816'
                 }}
               >
                 <option value="0.8">0.8x ({isTe ? 'నెమ్మదిగా' : 'Slow'})</option>
@@ -323,7 +405,7 @@ export function ExplainScreen({
                 <span style={{ width: '3px', height: isPlaying ? '16px' : '4px', background: 'var(--coral-red)', borderRadius: '2px', transition: 'height 0.2s' }}></span>
                 <span style={{ width: '3px', height: isPlaying ? '22px' : '8px', background: 'var(--coral-red)', borderRadius: '2px', transition: 'height 0.2s' }}></span>
               </div>
-              <p className="subtitle-text" style={{ fontSize: '0.86rem', lineHeight: 1.5, color: '#181816', margin: 0 }}>
+              <p className="subtitle-text" style={{ fontSize: '0.86rem', lineHeight: 1.5, color: '#181816', margin: 0, fontWeight: 500 }}>
                 {liveTranscript}
               </p>
             </div>
@@ -342,7 +424,7 @@ export function ExplainScreen({
         </div>
 
         {/* SHOW YOUR WORKING MODAL (FEATURE 5) */}
-        {showWorkingItem && (
+        {showWorkingItem && hasActiveBill && (
           <ShowYourWorking
             lang={lang}
             t={t}

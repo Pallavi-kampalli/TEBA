@@ -103,7 +103,8 @@ export function ScanScreen({
   };
 
   // Determine which preview image to render in the viewfinder
-  const previewImageSrc = customImageSrc || `/api/samples/${selectedSampleId}/image`;
+  const previewImageSrc = customImageSrc || (selectedSampleId ? `/api/samples/${selectedSampleId}/image` : null);
+  const hasSelectedBill = Boolean(customImageSrc || selectedSampleId);
 
   return (
     <section className="phone-screen-card active-card" id="screen1">
@@ -118,7 +119,7 @@ export function ScanScreen({
             <span className="source-pill" id="currentSourceTag">
               {isProcessing 
                 ? (isTe ? 'విశ్లేషిస్తోంది...' : 'Processing...') 
-                : (isTe ? 'సిద్ధంగా ఉంది' : 'Ready')}
+                : (hasSelectedBill ? (isTe ? 'సిద్ధంగా ఉంది' : 'Ready') : (isTe ? 'వేచి ఉంది' : 'Waiting'))}
             </span>
           </div>
         </div>
@@ -147,15 +148,24 @@ export function ScanScreen({
                 }}
               />
 
+              {/* Placeholder document bars if no bill is selected/uploaded yet */}
+              {!isLiveCameraOpen && !previewImageSrc && (
+                <div className="viewfinder-doc-lines" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '75%', zIndex: 1 }}>
+                  <div className="doc-bar doc-bar-lg" style={{ height: '12px', background: 'var(--sand-tan)', borderRadius: '6px', opacity: 0.85, width: '95%' }}></div>
+                  <div className="doc-bar doc-bar-md" style={{ height: '12px', background: 'var(--sand-tan)', borderRadius: '6px', opacity: 0.85, width: '75%' }}></div>
+                  <div className="doc-bar doc-bar-lg" style={{ height: '12px', background: 'var(--sand-tan)', borderRadius: '6px', opacity: 0.85, width: '90%' }}></div>
+                  <div className="doc-bar doc-bar-sm" style={{ height: '12px', background: 'var(--sand-tan)', borderRadius: '6px', opacity: 0.85, width: '50%' }}></div>
+                </div>
+              )}
+
               {/* Preview of captured/selected bill */}
-              {!isLiveCameraOpen && (
+              {!isLiveCameraOpen && previewImageSrc && (
                 <img
                   src={previewImageSrc}
                   alt="Bill Preview"
                   className="viewfinder-img"
                   style={{ display: 'block' }}
                   onError={(e) => {
-                    // Fallback to synthetic placeholder if image endpoint fails
                     e.target.style.display = 'none';
                   }}
                 />
@@ -180,9 +190,20 @@ export function ScanScreen({
 
             {/* MINT GREEN STATUS PILL */}
             <div className="status-pill-wrap">
-              <div className="mint-status-pill">
-                <span className="pill-check-icon" style={{ fontWeight: 800 }}>✓</span>
-                <span>{isTe ? 'చిత్రం స్పష్టంగా ఉంది' : 'Image clear'}</span>
+              <div
+                className="mint-status-pill"
+                style={{
+                  background: hasSelectedBill ? 'var(--mint-green)' : 'rgba(213, 196, 161, 0.45)',
+                  color: '#181816',
+                  transition: 'all 0.2s ease'
+                }}
+              >
+                <span className="pill-check-icon" style={{ fontWeight: 800 }}>{hasSelectedBill ? '✓' : '⏳'}</span>
+                <span>
+                  {hasSelectedBill
+                    ? (isTe ? 'చిత్రం స్పష్టంగా ఉంది' : 'Image clear')
+                    : (isTe ? 'నమూనా ఎంచుకోండి లేదా స్కాన్ చేయండి' : 'Select a sample or scan your bill')}
+                </span>
               </div>
             </div>
           </div>
